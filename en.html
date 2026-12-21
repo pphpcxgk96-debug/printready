@@ -80,15 +80,25 @@
   /* ---------- Cover ---------- */
   /* Pin the cover to the whole viewport so the blue gradient fills the screen with no white gap */
   #pg-cover.active{height:100%;}
-  .cover{position:absolute;inset:0;background:linear-gradient(180deg,#eef2f7 0%,#e2e8f0 55%,#cbd5e1 100%);
+  .cover{position:absolute;inset:0;
+    background:
+      radial-gradient(120% 70% at 85% -10%,rgba(37,99,235,.20),transparent 55%),
+      radial-gradient(90% 60% at -10% 15%,rgba(148,163,184,.35),transparent 60%),
+      radial-gradient(100% 50% at 110% 105%,rgba(15,23,42,.12),transparent 55%),
+      linear-gradient(180deg,#f1f5f9 0%,#e2e8f0 60%,#d3dbe6 100%);
     color:#1e293b;padding:calc(36px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));
     display:flex;flex-direction:column;overflow:hidden;}
+  .cover::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(15,23,42,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(15,23,42,.045) 1px,transparent 1px);
+    background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(120% 80% at 50% 20%,#000 30%,transparent 78%);
+    mask-image:radial-gradient(120% 80% at 50% 20%,#000 30%,transparent 78%);}
+  .cover::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;
+    border:1.5px solid rgba(37,99,235,.12);left:-130px;bottom:60px;box-shadow:0 0 0 30px rgba(37,99,235,.04),0 0 0 60px rgba(37,99,235,.025);}
   .glow{position:absolute;width:420px;height:420px;border-radius:50%;right:-190px;top:80px;
-    background:radial-gradient(circle,rgba(148,163,184,.28),transparent 68%);z-index:0;}
-  .cover::before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;
-    background:radial-gradient(circle,rgba(148,163,184,.30),transparent 68%);right:-130px;top:60px;}
-  .cover::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(15,23,42,.08);
-    left:-120px;bottom:70px;}
+    background:radial-gradient(circle,rgba(37,99,235,.18),transparent 68%);z-index:0;}
   .cover h1{font-size:42px;line-height:1.05;margin:0;letter-spacing:-2px;font-weight:800;text-align:center;}
   .cover-top{text-align:center;position:relative;z-index:1;}
   .cover-top .tagline{display:none;}
