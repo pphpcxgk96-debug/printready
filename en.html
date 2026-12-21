@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en" data-page-node-id="UlQ0j4cTinhWBOrpMoWtWe">
+<head data-page-node-id="wwAlSbAWJXheBlbNWAX5E6">
+<meta charset="UTF-8" data-page-node-id="ceumofsW9vz2HKKDpvbuFX" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" data-page-node-id="MQiENJxtRSv6Mx88CtJajW" />
+<meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="VMt36bP39PtSQLeE8wG3hS" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="RnU8BCjSEv0SEQdfOFUEBT" />
+<title>PrintReady</title>
+<style>
+  :root {
+    --navy:#111827; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff;
+    --green:#16a34a; --amber:#d97706; --red:#dc2626; --canvas:#f4f7fb;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;padding:0;overflow:hidden;}
+  body{font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);
+    background:#0b1220;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;align-items:center;}
+
+  /* Phone screen: centered on desktop, edge-to-edge on a real phone */
+  .app{width:390px;height:844px;max-height:100dvh;background:#fff;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.45);border-radius:30px;}
+  @media (max-width:480px){
+    .app{width:100%;height:100dvh;max-height:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ---------- Status bar ---------- */
+  .status{height:calc(44px + env(safe-area-inset-top));flex:0 0 calc(44px + env(safe-area-inset-top));
+    background:#fff;display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 22px 6px;font-size:12px;font-weight:700;color:#0f172a;position:relative;z-index:3;}
+  .status .right{display:flex;align-items:center;gap:5px;}
+  .status svg{display:block;}
+  .caps{position:absolute;right:12px;top:calc(52px + env(safe-area-inset-top));z-index:5;display:flex;align-items:center;
+    height:32px;border:1px solid rgba(15,23,42,.10);border-radius:18px;background:rgba(255,255,255,.86);
+    backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(15,23,42,.06);}
+  .caps i{width:36px;height:30px;display:grid;place-items:center;font-style:normal;cursor:pointer;}
+  .caps .dots::after{content:"•••";letter-spacing:1px;font-size:13px;color:#334155;}
+  .caps .sep{width:1px;height:16px;background:#e2e8f0;}
+  .caps .target::after{content:"";width:14px;height:14px;border:2px solid #334155;border-radius:50%;
+    box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 7px #334155;}
+
+  .viewport{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;background:#fff;position:relative;}
+  .viewport::-webkit-scrollbar{display:none;}
+  .pg{display:none;min-height:100%;animation:fade .28s ease;}
+  .pg.active{display:block;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  /* ---------- Fixed top back bar (outside the scroll area) ---------- */
+  .topbar{height:36px;flex:0 0 36px;display:flex;align-items:center;padding:0 20px;
+    background:#fff;border-bottom:1px solid var(--line);z-index:5;}
+  .topbar.hide{display:none;}
+  .device-head{flex:0 0 auto;background:#fff;padding:14px 20px 12px;border-bottom:1px solid var(--line);z-index:5;}
+  .device-head.hide{display:none;}
+  .device-head h2{margin:0;font-size:18px;line-height:1.25;}
+  #pg-printers>.content{padding-top:16px;}
+  .topbar .tb-back{border:0;background:none;color:var(--blue);font:650 12px Inter,-apple-system,sans-serif;
+    cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:3px;}
+
+  /* ---------- Primary page-to-page action, docked above the tab bar ---------- */
+  .dock{flex:0 0 auto;padding:10px 20px 18px;background:#fff;z-index:6;}
+  .dock.hide{display:none;}
+  .dock .btn{margin:0;}
+
+  /* ---------- Bottom tabBar ---------- */
+  .tabbar{height:calc(62px + env(safe-area-inset-bottom));flex:0 0 calc(62px + env(safe-area-inset-bottom));
+    display:flex;border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -4px 16px rgba(15,23,42,.03);z-index:4;}
+  .tab{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;color:#94a3b8;font:600 10px Inter,-apple-system,sans-serif;cursor:pointer;padding:6px 0;}
+  .tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .tab.on{color:var(--blue);}
+  .tabbar.hide{display:none;}
+
+  /* ---------- Cover ---------- */
+  /* Pin the cover to the whole viewport so the blue gradient fills the screen with no white gap */
+  #pg-cover.active{height:100%;}
+  .cover{position:absolute;inset:0;background:linear-gradient(155deg,#0f172a 0%,#1e3a8a 46%,#2563eb 100%);
+    color:#fff;padding:calc(96px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;overflow:hidden;}
+  .glow{position:absolute;width:420px;height:420px;border-radius:50%;right:-190px;top:80px;
+    background:radial-gradient(circle,rgba(96,165,250,.28),transparent 68%);z-index:0;}
+  .cover::before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;
+    background:radial-gradient(circle,rgba(96,165,250,.30),transparent 68%);right:-130px;top:60px;}
+  .cover::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.10);
+    left:-120px;bottom:70px;}
+  .cover h1{font-size:42px;line-height:1.05;margin:0;letter-spacing:-2px;font-weight:800;text-align:center;}
+  .cover-top{text-align:center;position:relative;z-index:1;}
+  .cover-top .tagline{display:none;}
+  .cover-center{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;z-index:1;}
+  .cover-art{flex:1 1 auto;min-height:0;display:grid;place-items:center;}
+  .cover-art .art-svg{height:100%;max-height:230px;width:100%;max-width:280px;}
+  .live-bar{flex:0 0 30px;margin:4px 16px 12px;height:30px;border:none;background:transparent;
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font-size:11.5px;}
+  .live-bar .lb-l{display:flex;align-items:center;gap:7px;}
+  .live-bar .lb-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18);}
+  .live-bar .lb-r{color:#bfdbfe;}
+  .cover-actions{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1;}
+  .action-card{width:100%;display:flex;align-items:center;gap:14px;border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.10);border-radius:16px;padding:12px 16px;color:#fff;text-align:left;
+    cursor:pointer;font:inherit;transition:background .18s,transform .18s;}
+  .action-card:active{transform:scale(.985);}
+  .action-card.primary{background:#fff;color:#1d4ed8;border-color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18);}
+  .action-card .ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);
+    display:grid;place-items:center;flex:0 0 auto;}
+  .action-card.primary .ic{background:#eff6ff;}
+  .action-card .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .action-card .txt{flex:1;}
+  .action-card b{display:block;font-size:15px;font-weight:750;line-height:1.2;white-space:nowrap;}
+  .action-card .desc{display:block;font-size:11px;opacity:.78;margin-top:3px;}
+  .action-card .arrow{font-size:20px;font-weight:700;}
+  .action-card .arrow-group{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+  .action-card .dev-stack{display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:0 0 auto;}
+  .action-card .auto-tag{display:block;font-size:9px;line-height:1;font-weight:750;color:#fff;background:var(--blue);border-radius:999px;padding:3px 7px;white-space:nowrap;}
+  .action-card .device-inline{display:block;font-size:8px;font-weight:700;color:#2563eb;background:#eff6ff;border:1px solid #dbeafe;border-radius:999px;padding:2px 6px;white-space:nowrap;}
+
+  /* ---------- Content screens ---------- */
+  .content{padding:20px 20px 30px;}
+  .content h2{margin:0 0 2px;font-size:19px;letter-spacing:-.5px;font-weight:750;}
+  .sub{margin:0 0 18px;font-size:11px;color:var(--muted);}
+  .back{border:0;background:none;color:var(--blue);font:600 11px Inter,sans-serif;cursor:pointer;
+    padding:0 0 12px;display:inline-flex;align-items:center;gap:3px;}
+  .live{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--muted);margin-bottom:12px;}
+  .live .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.12);}
+  .sub.refreshed{display:flex;align-items:center;gap:5px;margin:8px 0 12px;}
+  .sub.refreshed .rico{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;transition:transform .25s;}
+  .sub.refreshed .rico:active{transform:rotate(180deg);}
+  .sub.refreshed span{display:inline-block;transform:translateY(-2px);}
+  .sub.refreshed .sort-hint{font-style:normal;font-size:9px;color:#94a3b8;margin-left:3px;white-space:nowrap;}
+  .filter-all{display:flex;gap:6px;margin:0 0 10px;}
+  .filter-all .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .filter-group{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  .filter-group + .filter-group{margin-top:12px;}
+  .filter-group .flabel{font-size:9px;font-weight:750;color:#94a3b8;letter-spacing:.6px;white-space:nowrap;flex:0 0 auto;min-width:60px;}
+  .filters{display:flex;gap:6px;margin:0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;flex:1;min-width:0;}
+  .filters::-webkit-scrollbar{display:none;}
+  .chip{border:1px solid var(--line);background:#fff;color:#64748b;border-radius:999px;padding:6px 12px;
+    font:650 10.5px Inter,sans-serif;white-space:nowrap;cursor:pointer;transition:all .18s;}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .filters.place .chip.on{background:var(--blue-dark);border-color:var(--blue-dark);}
+  .card .meta{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:7px;padding-top:7px;border-top:1px solid #f1f5f9;
+    font-size:9px;color:#94a3b8;}
+  .card .meta b{color:#475569;font-weight:650;}
+  .card{border:1px solid #e6ebf2;border-radius:12px;padding:12px 12px;margin-bottom:8px;background:#fff;cursor:pointer;transition:all .18s;}
+  .card.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14);background:linear-gradient(180deg,#f3f8ff,#fff 55%);}
+  .here{display:inline-flex;align-items:center;font-size:9px;font-weight:750;color:#fff;background:var(--blue);
+    border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:1px;white-space:nowrap;}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .name{font-size:13.5px;font-weight:700;}
+  .pill{font-size:9px;font-weight:750;padding:3px 8px;border-radius:999px;white-space:nowrap;}
+  .pill.g{color:#15803d;background:#eaf7ee;} .pill.a{color:#b45309;background:#fff5e6;} .pill.r{color:#b91c1c;background:#fff1f1;}
+  .metric{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;margin-top:6px;font-size:10px;}
+  .metric{grid-template-columns:28px 1fr auto;gap:6px;}
+  .metric .l{color:#94a3b8;} .metric .v{color:#334155;font-weight:600;font-size:9.5px;white-space:nowrap;}
+  .bar{height:5px;border-radius:99px;background:#eef2f7;overflow:hidden;}
+  .bar>span{display:block;height:100%;border-radius:99px;}
+  .bar .good{background:linear-gradient(90deg,#22c55e,#16a34a);}
+  .bar .low{background:linear-gradient(90deg,#fbbf24,#f59e0b);}
+  .bar .out{width:3px;background:#fca5a5;}
+  .btn{width:100%;border:0;border-radius:11px;padding:13px;font:700 13px Inter,-apple-system,sans-serif;
+    cursor:pointer;transition:all .18s;}
+  .btn:active{transform:scale(.98);}
+  .btn.pri{background:var(--blue);color:#fff;} .btn.sec{background:#f1f5f9;color:var(--blue);margin-top:9px;}
+
+  /* ---------- Confirm ---------- */
+  .alert{background:#fff1f1;border:1px solid #fecaca;border-radius:14px;padding:14px;margin-bottom:22px;}
+  .alert b{display:flex;align-items:center;gap:7px;color:#b91c1c;font-size:13px;margin-bottom:7px;}
+  .alert p{margin:0;color:#7f1d1d;font-size:11px;line-height:1.75;}
+  /* Confirm: report box + heading fixed; only the nearby device list scrolls */
+  #pg-confirm.active{height:100%;}
+  #pg-confirm .content{height:100%;display:flex;flex-direction:column;padding-bottom:12px;}
+  #confirmBroken{display:flex;flex-direction:column;flex:1;min-height:0;}
+  .nearby{border:1.5px dashed #a9b8cc;border-radius:14px;padding:14px;flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;}
+  .nearby .lbl{font-size:9px;font-weight:750;color:#94a3b8;letter-spacing:.5px;flex:0 0 auto;}
+  .near-list{margin-top:10px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .near-list::-webkit-scrollbar{display:none;}
+  .near-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e6ebf2;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;transition:all .18s;}
+  .near-item:last-child{margin-bottom:0;}
+  .near-item:active{background:#f3f8ff;border-color:#bfdbfe;}
+  .near-item .ni-info{min-width:0;flex:1;}
+  .near-item .ni-top{font-size:13px;font-weight:700;color:var(--ink);}
+  .near-item .ni-meta{font-size:10.5px;color:var(--muted);margin-top:2px;display:block;}
+  .near-item .ni-btn{flex:0 0 auto;border:0;background:none;color:var(--blue);font:700 12px Inter,-apple-system,sans-serif;padding:6px 0 6px 8px;cursor:pointer;white-space:nowrap;}
+  .nearest{display:block;width:fit-content;font-size:9px;font-weight:750;color:#fff;background:var(--blue);border-radius:999px;padding:2px 7px;margin:0 0 5px;}
+  .alert .btn.report{margin-top:12px;background:#fff;border:1px solid #fecaca;color:#b91c1c;font-size:12px;}
+  .alert.low{background:#fffbeb;border-color:#fde68a;} .alert.low b{color:#b45309;} .alert.low p{color:#92400e;}
+  .alert.low .btn.report{border-color:#fde68a;color:#b45309;}
+  .other-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:-2px 0 8px;
+    font:12px Inter,-apple-system,sans-serif;color:var(--ink);resize:none;}
+  .other-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.10);}
+  .ready-card{border:1px solid #bbf7d0;background:#f0fdf4;border-radius:14px;padding:16px;}
+  .ready-head{display:flex;align-items:center;gap:7px;}
+  .ready-head .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.12);}
+  .ready-head b{font-size:14px;flex:1;}
+  .ready-card p{margin:10px 0 14px;font-size:11px;color:#15803d;line-height:1.6;}
+
+  /* ---------- Job ---------- */
+  .jobnote{font-size:10px;color:var(--blue);font-weight:650;margin:-2px 0 18px;}
+  .step{display:grid;grid-template-columns:25px 1fr;gap:11px;position:relative;padding-bottom:19px;}
+  .step:not(:last-child)::before{content:"";position:absolute;left:12px;top:25px;bottom:2px;width:2px;background:#e2e8f0;}
+  .step.done:not(:last-child)::before{background:#bfdbfe;}
+  .num{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;
+    background:#e8edf5;color:#94a3b8;position:relative;z-index:1;}
+  .step.done .num{background:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.10);}
+  .step.active .num{animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(37,99,235,.10)}50%{box-shadow:0 0 0 7px rgba(37,99,235,.04)}}
+  .st{font-size:12.5px;font-weight:700;margin:3px 0 2px;} .sd{font-size:10.5px;color:var(--muted);}
+  .step.pending .st{color:#94a3b8;}
+  .jobnote.rejected{color:#b91c1c;}
+  .step.rejected .st{color:#b91c1c;}
+  .step.rejected .num{background:#fff1f1;color:#b91c1c;box-shadow:0 0 0 4px rgba(220,38,38,.08);}
+  .job-empty{margin-top:2px;padding:14px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;font-size:11px;color:#b91c1c;line-height:1.7;}
+  .prog{margin-top:3px;padding-top:15px;border-top:1px solid #f1f5f9;}
+  .prow{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:8px;}
+  .track{height:7px;border-radius:99px;background:#edf1f7;overflow:hidden;}
+  .track>span{display:block;height:100%;width:65%;border-radius:99px;background:linear-gradient(90deg,#3b82f6,#2563eb);transition:width .5s;}
+  .under{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;font-size:10px;color:var(--muted);}
+  .link{border:0;background:none;color:var(--blue);font:700 10px Inter,sans-serif;cursor:pointer;white-space:nowrap;}
+  .link:disabled{color:#94a3b8;cursor:not-allowed;}
+  .cancel-note{display:none;margin-top:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;
+    padding:10px;font-size:10.5px;color:var(--muted);line-height:1.7;}
+  .cancel-note.show{display:block;}
+  .ticket-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:4px;}
+  .ticket-head{display:flex;align-items:center;gap:9px;margin-bottom:18px;flex-wrap:wrap;}
+  .ticket-head b{font-size:12.5px;}
+  .ticket-note{margin-top:16px;font-size:10.5px;color:var(--muted);line-height:1.7;border-top:1px solid #f1f5f9;padding-top:12px;}
+
+  /* ---------- Ops ---------- */
+  table{width:100%;border-collapse:collapse;font-size:10.5px;}
+  th{text-align:left;font-size:9px;color:#94a3b8;font-weight:750;padding:0 4px 8px;border-bottom:1px solid var(--line);}
+  td{padding:11px 4px;border-bottom:1px solid #f1f5f9;}
+  tr{cursor:pointer;} tbody tr:active{background:#f8fafc;}
+  td.m{font-weight:700;} td.t{color:#475569;}
+  .stats{margin-top:22px;}
+  .stats h4{font-size:9px;color:#94a3b8;letter-spacing:.8px;margin:0 0 9px;}
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:12px;}
+  .stat .val{font-size:22px;font-weight:750;letter-spacing:-.6px;}
+  .stat .val.blue{color:var(--blue);}
+  .stat .lab{font-size:9.5px;color:var(--muted);margin-top:5px;line-height:1.5;}
+  .spark{display:flex;align-items:flex-end;gap:3px;height:18px;margin-top:12px;}
+  .spark i{flex:1;border-radius:2px 2px 0 0;background:#bfdbfe;}
+  .spark i:last-child{background:var(--blue);}
+  .note{margin-top:18px;font-size:10px;color:#94a3b8;line-height:1.7;border-top:1px solid #f1f5f9;padding-top:12px;}
+
+  /* ---------- Toast & modal (scoped to the screen) ---------- */
+  .toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-38%);background:rgba(17,24,39,.92);color:#fff;
+    padding:11px 16px;border-radius:10px;font-size:12px;line-height:1.5;max-width:86%;text-align:center;
+    box-shadow:0 14px 35px rgba(15,23,42,.25);white-space:pre-line;opacity:0;pointer-events:none;transition:all .25s;z-index:80;}
+  .toast.show{opacity:1;transform:translate(-50%,-50%);}
+  .modal{position:absolute;inset:0;background:rgba(15,23,42,.15);display:none;place-items:center;z-index:90;padding:20px;}
+  .modal.show{display:grid;}
+  .dlg{background:#fff;border-radius:18px;width:100%;max-width:360px;padding:23px;box-shadow:0 25px 70px rgba(15,23,42,.25);}
+  .dlg h4{margin:0 0 8px;font-size:17px;} .dlg p{margin:0 0 15px;font-size:12px;color:var(--muted);line-height:1.7;}
+  .opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    margin-bottom:8px;font-size:12px;cursor:pointer;}
+  .opt input{accent-color:var(--blue);}
+  .acts{display:flex;gap:9px;margin-top:16px;}
+  .acts .btn{margin:0;} .acts .btn.sec{background:#f1f5f9;color:#475569;}
+  .acts .btn.danger{background:var(--red);color:#fff;}
+</style>
+</head>
+<body data-page-node-id="xbr0svX28sTDuxODDzlTfr">
+<div class="app" data-page-node-id="FDHGnorVDifm6EaVmTSn3h">
+
+  <div class="status" data-page-node-id="luhGJ7dgw1agT99IdtoSB1">
+    <span data-page-node-id="eCrtdsjSuC32OSf14p4Xlt">9:41</span>
+    <span class="right" data-page-node-id="2Po20v96GTSi57hs80TRCm">
+      <svg width="14" height="11" viewBox="0 0 14 11" fill="#0f172a" data-page-node-id="5sxX5AJ3SIMoWl3clOZS1d"><rect x="0" y="7" width="2.5" height="4" rx="1" data-page-node-id="f6oO6Q1KrPEC5DRcCFl0Tp"/><rect x="4" y="5" width="2.5" height="6" rx="1" data-page-node-id="wlyC9pxrumkRgGYqFsj3jk"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="1" data-page-node-id="OHao2BFI0pKNAlJ2ClN4b3"/><rect x="12" y="0" width="2" height="11" rx="1" data-page-node-id="ZhB7bqLlXKM4dzExfjCk2e"/></svg>
+      <svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" data-page-node-id="58fFWB02bs2TESkdBEjyJn"><path d="M1 4a9 9 0 0 1 12 0" data-page-node-id="Tn8IbI6sUHE2xbl9eGAYnh"/><path d="M3.5 6.5a5.5 5.5 0 0 1 7 0" data-page-node-id="qs8ZrMqgtlHTiyAaeBYYT6"/><circle cx="7" cy="9" r="1" fill="#0f172a" stroke="none" data-page-node-id="MfTqZqVv6s4L6v34Al4aCl"/></svg>
+      <svg width="21" height="10" viewBox="0 0 21 10" fill="none" stroke="#0f172a" stroke-width="1.2" data-page-node-id="aBL89zTVnqypWQEyCxBPeq"><rect x="0.5" y="0.5" width="17" height="9" rx="2.5" data-page-node-id="695IxTHkZGooeMvHRAfiAB"/><rect x="2" y="2" width="13" height="6" rx="1" fill="#0f172a" data-page-node-id="xuuMQ3fmiKIZcu29YP3DRY"/><path d="M19 3.5v3a2 2 0 0 0 0-3" fill="#0f172a" data-page-node-id="KuGSKU0NTv9WRdofPc6Uq4"/></svg>
+    </span>
+  </div>
+  <div class="caps" data-page-node-id="7yGFxSxha0HIeLWz5hoDL8"><i class="dots" onclick="toast('Mini program menu')" data-page-node-id="7d2DDxpJILt5GeGsAFgkVJ"></i><i class="sep" data-page-node-id="87skqoidxXMyhKLKOGGzhv"></i><i class="target" onclick="go('cover')" data-page-node-id="1ZOueEIUdStBXLJ5JDHZNF"></i></div>
+
+  <div class="topbar hide" id="topbar" data-page-node-id="sShq7Icvs6N7Mqdo0mQvhx">
+    <button class="tb-back" id="tbBack" onclick="topBack()" data-page-node-id="CRfoC7cAiMp3LBSuZ4x4Ag">‹ <span id="tbLabel" data-page-node-id="M04J768d6wyMcPKVQVFOB8">Back to cover</span></button>
+  </div>
+
+  <div class="device-head hide" id="deviceHead" data-page-node-id="Us5VPzqNyzVmL6Ow7ivnr8">
+        <h2 data-page-node-id="DJhjy3T8rSZ2qFuFY4zqcw">Campus Printers</h2>
+        <p class="sub refreshed" data-page-node-id="Vu4GSQRMbXsbJZFXMdJiIA"><svg class="rico" viewBox="0 0 24 24" onclick="refreshDevices()" title="Tap to refresh device status" data-page-node-id="oWM8y5KOTQJmvH2HfKQsee"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" data-page-node-id="8cagGrS2wkfQAcE8AuoTVa"/></svg><span data-page-node-id="KPrIIovF8yx5A9KnUWzTmu">Refreshed just now</span><em class="sort-hint" data-page-node-id="mvd9h1ZOaB0bEFpAh8rcKa">· nearest first</em></p>
+        <div class="filter-all" data-page-node-id="3DrFTGBWfsO82P2X8DsqNz">
+          <button class="chip on" onclick="filterMachines('all',this)" data-page-node-id="vNIdK9jmzLhlNTWexU2Fis">All · 11</button>
+        </div>
+        <div class="filter-group" data-page-node-id="DFHZhozycVSO7LBPp8pHy8">
+          <span class="flabel" data-page-node-id="xCDxjEMG1VGetd2Bj0kBRn">BY STATUS</span>
+          <div class="filters" data-page-node-id="3ZbTVHV8G7PGHVVtdFAwlZ">
+            <button class="chip" onclick="filterMachines('ready',this)" data-page-node-id="38TOJNu497O9P0jBm5kYYK">Ready · 7</button>
+            <button class="chip" onclick="filterMachines('issues',this)" data-page-node-id="Kf2q7b0JBNNdHVNRRyuyDo">Issues · 4</button>
+          </div>
+        </div>
+        <div class="filter-group" data-page-node-id="AxNLXAbCxmlCh4tO3pCbw7">
+          <span class="flabel" data-page-node-id="RQgdwczXycmiaOhiOwF0hS">BY CAMPUS</span>
+          <div class="filters place" data-page-node-id="AhynpfOtHei2l8g9GrWDx5">
+            <button class="chip" onclick="filterMachines('north',this)" data-page-node-id="1jYB2bcXqjuQK8pwlBLU6c">North · 6</button>
+            <button class="chip" onclick="filterMachines('south',this)" data-page-node-id="NAuzLLCCKyzYScMwmSudc5">South · 5</button>
+          </div>
+        </div>
+  </div>
+  <div class="viewport" id="viewport" data-page-node-id="zK4QjTpRQMJaHaqBs6VIQc">
+
+    <!-- Cover -->
+    <section class="pg active" id="pg-cover" data-page-node-id="0PH78RjAw5hg4T9vlDVy0E">
+      <div class="cover" data-page-node-id="yc7F1zhdiblDnJdqIpqluj">
+        <div class="glow" data-page-node-id="lR2795O8IIzle4YC6I23xW"></div>
+        <div class="cover-top" data-page-node-id="CyCaLueZ8Y9uV6OW6gPBPN">
+          <h1 data-page-node-id="PDm5ez4HwOW5QInIUc8IGs">PrintReady</h1>
+          <p class="tagline" data-page-node-id="NoXqwC4Y3cUhKKl1ZbjVCF">Print nearby　·　Grab &amp; go</p>
+        </div>
+        <div class="cover-center" data-page-node-id="b1UhvBfpCCzDk0WLzynNRz">
+            <div class="cover-art" data-page-node-id="aMTFZmgJsNwsx0Lp1Uah25">
+              <svg class="art-svg" viewBox="0 0 260 200" role="img" aria-label="Printer" data-page-node-id="0Yj7xTuqRm0kh3nPlGWjot">
+                <g stroke="#ffffff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" data-page-node-id="bS94kooydVGBgoXqC7Ms3G">
+                  <!-- paper feeding out from the top -->
+                  <path d="M96 60V30h68v30" data-page-node-id="wnls8cZBXM0xLcIIw5P1a0"/>
+                  <path d="M104 38h52M104 46h40" opacity="0.55" data-page-node-id="Jd8yQBY04GVVfQLzrKi0qL"/>
+                  <!-- main body -->
+                  <rect x="66" y="62" width="128" height="66" rx="12" data-page-node-id="NqfDBPBWn01ZuEUXHmYokx"/>
+                  <!-- top scan cover line -->
+                  <path d="M78 74h104" opacity="0.5" data-page-node-id="KTUNoMssGC8Jo2qahGoRGN"/>
+                  <!-- control panel -->
+                  <circle cx="170" cy="96" r="4" fill="#4ade80" stroke="none" data-page-node-id="n0mKiv5uaPz7kdYslivs79"/>
+                  <circle cx="156" cy="96" r="3" fill="#93c5fd" stroke="none" data-page-node-id="2wo4GF2ooXMaYD6h2h8Ndp"/>
+                  <path d="M84 96h44" opacity="0.45" data-page-node-id="IeuLu6vIzY7H4Fzxn7HEe9"/>
+                  <!-- output tray with a printed sheet -->
+                  <path d="M92 128h76l14 34H78z" data-page-node-id="YMWPPJJPpwM6QyX6oQ2Y3b"/>
+                  <path d="M104 138h52l8 18H96z" fill="#ffffff" opacity="0.18" stroke="none" data-page-node-id="zojgl2FNIFVkHoXtVPR5gn"/>
+                  <path d="M112 145h36M112 151h26" stroke="#bfdbfe" stroke-width="2.5" opacity="0.9" data-page-node-id="asPPH8FqCowp4cBXJJKlDC"/>
+                  <!-- little feet -->
+                  <path d="M96 162v8M164 162v8" data-page-node-id="pkwUkXPiX7hI5SsNbQsNAB"/>
+                </g>
+                <g fill="#93c5fd" data-page-node-id="UiMe5OM6lbgB8xDyO1OzHy">
+                  <circle cx="222" cy="70" r="4" data-page-node-id="nJ0sg62hF2t1qMHWMVq9NY"/>
+                  <circle cx="40" cy="120" r="3.5" opacity="0.85" data-page-node-id="a6Df0JImFW7CCuXYBAhYQj"/>
+                </g>
+                <path d="M232 120h14M239 113v14" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round" data-page-node-id="onyIpKc9GAtsZ5RehEpmow"/>
+              </svg>
+            </div>
+          <div class="live-bar" data-page-node-id="93e5xt0gIsLuYcYCOhUh0z">
+            <span class="lb-l" data-page-node-id="lzNcLZwDDLduFpl4Cw2wBb"><span class="lb-dot" data-page-node-id="cflq0NqDfaekOGb9TSgDay"></span>7 printers available across campus</span>
+          </div>
+        </div>
+        <div class="cover-actions" data-page-node-id="AEaJZjHBn1m1A2WwCuzJBY">
+          <button class="action-card primary" onclick="uploadPrint()" data-page-node-id="5hoqmhkH0WXNRP4KGHIZUL">
+            <span class="ic" data-page-node-id="XChfhXBAztvDwUCTV1vRwN"><svg viewBox="0 0 24 24" data-page-node-id="JtAweHZE4GKGXLo0DWBoZ6"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" data-page-node-id="wvC1t1e1DFcHPU0IkpFUn7"/></svg></span>
+            <span class="txt" data-page-node-id="kBnLG87esIpBwYWDbZ44ZJ"><b data-page-node-id="HH89wH4nREqeQmuyAjmSCr">Upload file &amp; print</b></span>
+            <span class="arrow-group" data-page-node-id="dXhIL3Ziuq24O2xVteiCOI"><span class="dev-stack" data-page-node-id="YHNYkAAH4eA6lYbgWn6eQO"><span class="auto-tag" data-page-node-id="mSGsWJP9W9E7mHAt4EnFVR">In front of you</span><span class="device-inline" id="coverDevice" data-page-node-id="DzIAgAC7Di7AF7qZAvLB5e">Science Bldg 1</span></span><span class="arrow" data-page-node-id="ztqnPMxwIW8DEnMNgY2d0w">→</span></span>
+          </button>
+          <button class="action-card" onclick="go('printers')" data-page-node-id="GE276voZkyFZcTxyMiIsN5">
+            <span class="ic" data-page-node-id="nH3XQx9f0I4PW2Ep7WfTdC"><svg viewBox="0 0 24 24" data-page-node-id="VTUs296wAjEzamXJfQa5kF"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" data-page-node-id="F9B2ZxzQXHng5CFZiQ7YfI"/><path d="M6 14h12v7H6zM17 17h1" data-page-node-id="a1jqa8Pq2k8mj180WbAn01"/></svg></span>
+            <span class="txt" data-page-node-id="dUFPK0yjXK2gUzx3CSyzlF"><b data-page-node-id="MoN8FWWhuPrMsmhJxnTGMW">Nearby printers</b></span>
+            <span class="arrow" data-page-node-id="fcaA7wVnlDmCFSv6JSp38G">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Devices -->
+    <section class="pg" id="pg-printers" data-page-node-id="DifBNuohkMrC6uNCA3CJKc">
+      <div class="content" data-page-node-id="16oBnEQRZJWWW7VRQol9PP">
+        <div class="card sel" data-machine="Science Bldg 1" data-short="Science Bldg 1" data-desc="~20 m away · Unavailable" data-status=down data-dist="20" data-cat="north" data-broken="1" onclick="pick(this)" data-page-node-id="NsXAjQ6xFSP3Pqp16KJnGZ">
+          <div class="head" data-page-node-id="Z5ujOmQivhqBfEHMwW2ER3"><span class="name" data-page-node-id="7LyY2UYD6GrUY12NnLRKlI">Science Bldg 1<span class="here" data-page-node-id="E8tEOOzTxQI607rikh0kws">In front of you</span></span><span class="pill r" data-page-node-id="hdFTXFiVORFKY7QSPpbn91">UNAVAILABLE</span></div>
+          <div class="metric" data-page-node-id="VpIaPtAE9INqheufdtQT5M"><span class="l" data-page-node-id="W2lvE1rkhZvOEbULk6PnYy">Toner</span><span class="bar" data-page-node-id="Lq4HScfIy0sfoMwjQS9sPP"><span class="out" style="width:3%" data-page-node-id="ifNvO3KvpvUtfJHMdP863y"></span></span><span class="v" data-page-node-id="w5mTSqC2s4sSs5oBaWKGJl">0%</span></div>
+          <div class="metric" data-page-node-id="304W4JcRK15XWKOReGpoCW"><span class="l" data-page-node-id="mP6KgZQwFRHRxN7RmtqXE4">Paper</span><span class="bar" data-page-node-id="prdaQw3Q98BzGKPz9pSXHW"><span class="good" style="width:100%" data-page-node-id="158rKDbPCXQ2Hx3k0iJTSN"></span></span><span class="v" data-page-node-id="qVuKrJe3VA6tXB7NcNNFfR">500/500 sheets</span></div>
+          <div class="metric" data-page-node-id="Pqtsd0YW2R55zcOFOEmtHC"><span class="l" data-page-node-id="MXiG7yvKk0nCee1wE8c0Nh">Queue</span><span class="bar" data-page-node-id="IZbKClltfBiYFYgxMSuPNO"><span class="out" style="width:3%" data-page-node-id="DJ5Tm21GcwmfAi3EwKaXn1"></span></span><span class="v" data-page-node-id="zOFFUmueDWWmXT9vLOGKBX">Stopped</span></div>
+          <div class="meta" data-page-node-id="AgnfVxstA70ws8uw2NkTzX"><span data-page-node-id="2I2UK65iK1qEguNsO4SrfH">Distance <b data-page-node-id="YeAuHnK4FuZzm7X9Kqpqi2">~20 m</b></span><span data-page-node-id="eZVGmehETTUkGRwpNiQLHp">Wait <b data-page-node-id="Epu0GvkHNQC1YnKyAxFJ6K">—</b></span><span data-page-node-id="lmwAKjQyH7fM5VkDhHbTzH">Science Bldg 1 · 1F</span></div>
+        </div>
+        <div class="card" data-machine="Library 01" data-short="#01" data-desc="~110 m away · Empty" data-status=ready data-dist="110" data-cat="north" onclick="pick(this)" data-page-node-id="oalmcc92OjP4dyu35KE5zr">
+          <div class="head" data-page-node-id="4N2S3Pr7wthh4rlAPUYCVT"><span class="name" data-page-node-id="hFoSi0GfO5FsBZNp2zYcvv">Library 01</span><span class="pill g" data-page-node-id="n672UyLGeDyhDiXDJ9e1oz">READY</span></div>
+          <div class="metric" data-page-node-id="l7zlqpMSmfjjYN7YZuImHg"><span class="l" data-page-node-id="pxx2JDXr4WDNwXTq92szTz">Toner</span><span class="bar" data-page-node-id="jYsC1ESyROp8XZLGcbI8Mw"><span class="good" style="width:92%" data-page-node-id="NAmFB0gbPW5AdeEwgiR80F"></span></span><span class="v" data-page-node-id="hxXxJ0DqzKLARnyh9bBZIF">92%</span></div>
+          <div class="metric" data-page-node-id="lhZCUNbBbnPJdBBswFXAWT"><span class="l" data-page-node-id="C0esx1QavsE24YdnfQRPsM">Paper</span><span class="bar" data-page-node-id="wDSCEvuQBqVKAJgNKVcWTy"><span class="good" style="width:100%" data-page-node-id="uwLGZuvE560J4ka8vWoGfk"></span></span><span class="v" data-page-node-id="tiEFckkAg3gVAghrXPoSn5">480/500 sheets</span></div>
+          <div class="metric" data-page-node-id="qFkli2a52IoG6OxvBmyim2"><span class="l" data-page-node-id="nZCOfNz5CmOzKayeOXePy6">Queue</span><span class="bar" data-page-node-id="sOveAsRoS34W2jAsnsBvYb"><span class="good" style="width:10%" data-page-node-id="ZA41gkhqIlRlWRXyzZKhe8"></span></span><span class="v" data-page-node-id="8a0saluAxT8ttnmw76PrQD">Empty</span></div>
+          <div class="meta" data-page-node-id="gJlLmtPrTRTKtPWbtVsI8M"><span data-page-node-id="A7JInaKZXZt07CF86OhvFB">Distance <b data-page-node-id="0CEED1Eev88MNFjlJIU6Eb">~110 m</b></span><span data-page-node-id="J4rlPgog3McEaVSGSCQDje">Wait <b data-page-node-id="c6mppEA3lj2SXbqFMjzQSi">Ready now</b></span><span data-page-node-id="084muIWzkstskcSKZ9uYnb">Library · 1F</span></div>
+        </div>
+        <div class="card" data-machine="Library 02" data-short="#02" data-desc="~140 m away · 1 ahead" data-status=ready data-dist="140" data-cat="north" onclick="pick(this)" data-page-node-id="EDgwG9etbNIMO8bHkcLndU">
+          <div class="head" data-page-node-id="KvHl5EDFmIcPwlRvpHrfsF"><span class="name" data-page-node-id="QOQ7by0LoVnvzoOMLji9YB">Library 02</span><span class="pill g" data-page-node-id="rQaB87BsymHAyRHF7ARqd9">READY</span></div>
+          <div class="metric" data-page-node-id="EjQpXTViU089X72B03uvoj"><span class="l" data-page-node-id="289ndHYjyVNdFwvCU1ZV2N">Toner</span><span class="bar" data-page-node-id="zjKEjgDS8THzpR0iKIwc4A"><span class="good" style="width:68%" data-page-node-id="DaPBRwLvdPmJERuDTgwKjX"></span></span><span class="v" data-page-node-id="tb8OtqjTvkU8mIn85oC3YF">68%</span></div>
+          <div class="metric" data-page-node-id="BWPK3VkJDpBJqPkgKtCipg"><span class="l" data-page-node-id="uH56hhnstomThJFzx7rnFR">Paper</span><span class="bar" data-page-node-id="FoAmJibQ6euV2er5OCqTQ7"><span class="good" style="width:100%" data-page-node-id="zYp3EEctCGLJqk98BHStlE"></span></span><span class="v" data-page-node-id="57Rjx83vCc6nKSBxhkKbxX">420/500 sheets</span></div>
+          <div class="metric" data-page-node-id="ZRp9ri13M6BUbzZciDKanm"><span class="l" data-page-node-id="NSorPYcP0XEjuSIHQHkhma">Queue</span><span class="bar" data-page-node-id="140u8a2BIiGHXnrp0dG649"><span class="good" style="width:25%" data-page-node-id="loLh3mYQcOzwje1HEqa2Gf"></span></span><span class="v" data-page-node-id="rG3ydc6MSqZB2Ed0AuLwa9">1 ahead</span></div>
+          <div class="meta" data-page-node-id="Dlcy22bFtNEAvGw3mVOwG1"><span data-page-node-id="wKEofMoXFBQtaoGcIuIXNo">Distance <b data-page-node-id="PlyILA5rkB810b4FBHAiWd">~140 m</b></span><span data-page-node-id="oW73XZAIBGHr8qy9UDEYjZ">Wait <b data-page-node-id="jqBkuJrA92aYuCa3S2NZgg">~1 min</b></span><span data-page-node-id="j0GYED0facMQgsmHPO5uwH">Library · 2F</span></div>
+        </div>
+        <div class="card" data-machine="Canteen 2" data-short="Canteen 2" data-desc="~210 m away · 2 ahead" data-status=low data-dist="210" data-cat="south" onclick="pick(this)" data-page-node-id="NH5baB0x4k8KPnWeqH1Ktr">
+          <div class="head" data-page-node-id="IHvl8xLMilAWD4HfMNG0r1"><span class="name" data-page-node-id="oceSBtm3k0OvDkJCDGOJ3E">Canteen 2</span><span class="pill a" data-page-node-id="h3fhFdA2UDB8oDSB8WPkkv">LOW TONER</span></div>
+          <div class="metric" data-page-node-id="C9JAOX59qKsiie7aHc3X1j"><span class="l" data-page-node-id="GLC7qgRHPflalEjquHlovh">Toner</span><span class="bar" data-page-node-id="kmXjk2BFTmh8lbng3APHv8"><span class="low" style="width:22%" data-page-node-id="sx6Oq8XMM6dj5wZUZ4mDfV"></span></span><span class="v" data-page-node-id="67hlfb5DKVHOzjjw2FiOKe">22%</span></div>
+          <div class="metric" data-page-node-id="s34Asxv3914RuoeLD6n3eS"><span class="l" data-page-node-id="oyCqxSL2Lm0BTA2cmfduMU">Paper</span><span class="bar" data-page-node-id="uiQy9XnykuHsFPwBdBB1xw"><span class="low" style="width:65%" data-page-node-id="fqzITClZJAMtKzc3Nvmovz"></span></span><span class="v" data-page-node-id="y61ECcHYLsxBIyCg9UUkYo">325/500 sheets</span></div>
+          <div class="metric" data-page-node-id="3ULLQIDc80U2dgt6iTC3Nb"><span class="l" data-page-node-id="WO3dL73TI34jvckArdY95n">Queue</span><span class="bar" data-page-node-id="5BuHew4kPAQnqmg0XkoWfo"><span class="good" style="width:40%" data-page-node-id="dERNmRgCH1B7eXlTFBYrXJ"></span></span><span class="v" data-page-node-id="gNd6BVsS7j4umNzDmiOh9U">2 ahead</span></div>
+          <div class="meta" data-page-node-id="NxyxHVX2ojiKHhVYsuNKqj"><span data-page-node-id="VIq4XRj2ZEucuIfa1UMmBE">Distance <b data-page-node-id="n7XF5MV79N7qpkc8D8eBc2">~210 m</b></span><span data-page-node-id="Z0o6LfvO4JT1VqyprDF5Bb">Wait <b data-page-node-id="0OlNf4XWWSu7A1o9boFKKc">~3 min</b></span><span data-page-node-id="neoDSc9YCfoNCFMv7v0wuz">Canteen 2 · 1F</span></div>
+        </div>
+        <div class="card" data-machine="Chengjun Dorm 2" data-short="Chengjun Dorm 2" data-desc="~260 m away · 4 ahead" data-status=low data-dist="260" data-cat="south" onclick="pick(this)" data-page-node-id="gFm8eTizz4feEdjuVI6NUA">
+          <div class="head" data-page-node-id="El1yzQ84qfehOqSTxTSGlQ"><span class="name" data-page-node-id="NCUbBHBIpm4RPoSobhuRl4">Chengjun Dorm 2</span><span class="pill a" data-page-node-id="Wvcsx4lDivg13ZZa1Myb9h">LOW TONER</span></div>
+          <div class="metric" data-page-node-id="NkXo1o7MxH4PZi3tIrp0c0"><span class="l" data-page-node-id="Ff5FOrgJwFve4MLNZD5EKV">Toner</span><span class="bar" data-page-node-id="l5sEk4OBQ5kd6Yy0XCAD3Q"><span class="low" style="width:18%" data-page-node-id="otueWoHhPedazH2TtuxpGW"></span></span><span class="v" data-page-node-id="SBasONhOfWGyTZ7ZTC0PBp">18%</span></div>
+          <div class="metric" data-page-node-id="gLGpWuEsn3QLKy4BGcHhI7"><span class="l" data-page-node-id="HB3JqpzBVp1b8O1uMbjGm5">Paper</span><span class="bar" data-page-node-id="rfIggqxUx43yWL94nfPul6"><span class="good" style="width:100%" data-page-node-id="s1Fiq7vkiPn1JPDyB7mmAZ"></span></span><span class="v" data-page-node-id="uH1ke4VnhBNFJvOe7cCGVP">500/500 sheets</span></div>
+          <div class="metric" data-page-node-id="grdCwX0hm5FDos8tzULwSH"><span class="l" data-page-node-id="fTqZd2k9J40CFoIgdvuOLI">Queue</span><span class="bar" data-page-node-id="JdCl1lJwBHTRHjPHAl0jNL"><span class="low" style="width:55%" data-page-node-id="BfzDIEM688rqVcJYNZpAV6"></span></span><span class="v" data-page-node-id="dXHmRQ9kbPsg6PF99a6hN4">4 ahead</span></div>
+          <div class="meta" data-page-node-id="cDxRGpAy6wegxaAvWdfRCT"><span data-page-node-id="B2shYlouN5C39vWqiPOi6N">Distance <b data-page-node-id="9mvYn9KoW1SqOb5WEdm9K4">~260 m</b></span><span data-page-node-id="A0mS9wD2I3yCam7RrDNEME">Wait <b data-page-node-id="YfGNcKQRXLeLYpPU6o9WHF">~4 min</b></span><span data-page-node-id="3l15B4sucX4GeEIxBBTWFo">Chengjun Dorm 2 · 1F</span></div>
+        </div>
+        <div class="card" data-machine="Science Hall" data-short="Science Hall" data-desc="~320 m away · 2 ahead" data-status=ready data-dist="320" data-cat="south" onclick="pick(this)" data-page-node-id="4vKSomT0azbLvqP85kD7HY">
+          <div class="head" data-page-node-id="Cl1wVi7wB1rrXkGvf5qv52"><span class="name" data-page-node-id="TNriAbSq9HmiqlobI4YkdS">Science Hall</span><span class="pill g" data-page-node-id="QjhPYhk4qoUTmGAUrNrVe7">READY</span></div>
+          <div class="metric" data-page-node-id="mfSjgU7cvMchQwjN7EV3PL"><span class="l" data-page-node-id="yX2cchLhk3RdQCBVeMIPgw">Toner</span><span class="bar" data-page-node-id="shaFxvHWk3w2CDPUbH4mX8"><span class="good" style="width:76%" data-page-node-id="6v6T1WcJN84Nw0V59DoH3Z"></span></span><span class="v" data-page-node-id="DpEZXJ5rVt7QnWRDT3O8HB">76%</span></div>
+          <div class="metric" data-page-node-id="eVfjMQXHtvx8xWDjIAiInD"><span class="l" data-page-node-id="cfO2FJ93HoFOqOhqmYnLCp">Paper</span><span class="bar" data-page-node-id="HdSxkrzfN4BcYc2ee2OzaU"><span class="good" style="width:80%" data-page-node-id="QgTqPm3nifM9cPiQADA1X2"></span></span><span class="v" data-page-node-id="YeC53eeHQ2GrRrxo0RBjnT">400/500 sheets</span></div>
+          <div class="metric" data-page-node-id="eU6thPNeJJn9EioUr3VrFG"><span class="l" data-page-node-id="JzGNqgzCsHRqyDxhLJ3dpz">Queue</span><span class="bar" data-page-node-id="C4DecPkTKpsHk4m6GxEiLA"><span class="good" style="width:35%" data-page-node-id="dpa65n1MYVYCelt0vtKxlP"></span></span><span class="v" data-page-node-id="oKH1NMjmtsCt4lHxg8y1AN">2 ahead</span></div>
+          <div class="meta" data-page-node-id="RYGBXt0FL1d7SpT3FTzCX7"><span data-page-node-id="SxEAWF6p5tAQBPDuahijJ9">Distance <b data-page-node-id="FIKVeb8KKwgvS0B2A9BSwS">~320 m</b></span><span data-page-node-id="k5XDs7r1GUKTXYOU21P0Vq">Wait <b data-page-node-id="iEIamUXeO6oh1eGGcYJ4co">~2 min</b></span><span data-page-node-id="9PZBAyiBAF857gOmF0Z3Fy">Science Hall · 2F</span></div>
+        </div>
+        <div class="card" data-machine="Liberal Arts Bldg 2" data-short="Arts Bldg 2" data-desc="~360 m away · Empty" data-status=ready data-dist="360" data-cat="north" onclick="pick(this)" data-page-node-id="BNck389Le34EbanCOQqiFh">
+          <div class="head" data-page-node-id="vJhuYz25hSA7axSq21Kt6D"><span class="name" data-page-node-id="bGhxJASKZLNAjktjW6Ph4v">Liberal Arts Bldg 2</span><span class="pill g" data-page-node-id="JSTYgug35fADjeFEDyGEYH">READY</span></div>
+          <div class="metric" data-page-node-id="f4u05AmxUNyFDAIWkK1O8m"><span class="l" data-page-node-id="ue4GGpAt0wITgZenyXmQkk">Toner</span><span class="bar" data-page-node-id="EpYYSe4cWkKxoTXYQbJDvM"><span class="good" style="width:88%" data-page-node-id="YDdDnRgLpPs060IgM2h3Pw"></span></span><span class="v" data-page-node-id="UNWLLR8yDqfMFGRudWMGE7">88%</span></div>
+          <div class="metric" data-page-node-id="FNUToeAA4tBtRoAJ2RXWWQ"><span class="l" data-page-node-id="0dHja2QfZJZ4ulgQruA5Rk">Paper</span><span class="bar" data-page-node-id="BbAy4f9ngxaMGK77N4TSzR"><span class="good" style="width:100%" data-page-node-id="mb8wL4j8OTJfBxrSSmA4FV"></span></span><span class="v" data-page-node-id="77uRhWPY5Sx3Co9vk0ZiXa">500/500 sheets</span></div>
+          <div class="metric" data-page-node-id="K38NeA0VJEBRrLDG5OemZ9"><span class="l" data-page-node-id="ZFcZjBOpIlfcb8PzksAGf5">Queue</span><span class="bar" data-page-node-id="1CbHz4gTiaIGqvWqjqjDdC"><span class="good" style="width:10%" data-page-node-id="M2JmJDxsg4mljXv3YCvcEJ"></span></span><span class="v" data-page-node-id="OMvKchxPwmVnInV6ueIaFz">Empty</span></div>
+          <div class="meta" data-page-node-id="POgr9V1jO53kc4UdT7bmAq"><span data-page-node-id="V0NDqZKmCpVFqgiXJL8jfq">Distance <b data-page-node-id="jCQnwosH8mrtf9M75N5zrL">~360 m</b></span><span data-page-node-id="sAMXmzPint4wrAHYftSXqU">Wait <b data-page-node-id="d8lEFx7oeAviik2Ex1W6UP">Ready now</b></span><span data-page-node-id="LH1CFMDV5WHrVuWGqsM88W">Liberal Arts Bldg 2 · 2F</span></div>
+        </div>
+        <div class="card" data-machine="Zhiyuan Hall" data-short="Zhiyuan Hall" data-desc="~380 m away · Empty" data-status=ready data-dist="380" data-cat="south" onclick="pick(this)" data-page-node-id="QuHEzjU1OuJKFXSgRMqzmH">
+          <div class="head" data-page-node-id="ptkCv2DVjhzkEy0BJNbwyF"><span class="name" data-page-node-id="3ucVOa4fYSuYpkzlZxbEap">Zhiyuan Hall</span><span class="pill g" data-page-node-id="X95uF4nl9PZpQQN9kJueKc">READY</span></div>
+          <div class="metric" data-page-node-id="rX7oWnVVgTXLYVuAZRT8th"><span class="l" data-page-node-id="uIHD5lH1FdokMCcdRXGxYK">Toner</span><span class="bar" data-page-node-id="lpncLxz7B7tX3e1EWFa4IA"><span class="good" style="width:85%" data-page-node-id="U4H1nokgZvjs4lEAaK19Pg"></span></span><span class="v" data-page-node-id="WdhKtIUuEf8Kb41hnDTzgR">85%</span></div>
+          <div class="metric" data-page-node-id="CgpszmsI8UoUUXWV68HnSC"><span class="l" data-page-node-id="tfowB0FwSLUTuQPSSUOYsu">Paper</span><span class="bar" data-page-node-id="X0tDiciI8P8OQAmdWqmqNj"><span class="good" style="width:100%" data-page-node-id="R3nTy3ih9FPYqsLn4xj6AL"></span></span><span class="v" data-page-node-id="pwlUjZW76reHVauCigmpDJ">500/500 sheets</span></div>
+          <div class="metric" data-page-node-id="GAGLHdKD9d5mKtu3TS2cWy"><span class="l" data-page-node-id="7zsX3BCcfsgAGy2Noaxnpw">Queue</span><span class="bar" data-page-node-id="JXAjA3wv1rss5EfgaJ45mN"><span class="good" style="width:15%" data-page-node-id="zh6Va1cEh7WCB2jy8dA0c8"></span></span><span class="v" data-page-node-id="5CmJq0EEma2cFjSXIEOyUC">Empty</span></div>
+          <div class="meta" data-page-node-id="rJtFpZhktdjNtIFCOYsMBs"><span data-page-node-id="SIfLeVeEVftAGool3YzHF8">Distance <b data-page-node-id="qLt9KWclFNKlHlrAFBYQzL">~380 m</b></span><span data-page-node-id="Qam75IjLCjk9cIaBNnDNpC">Wait <b data-page-node-id="CQsuevDHCyOZXLmke7p7Z2">Ready now</b></span><span data-page-node-id="aiw3pzrNC8vyw2q4Aws0VI">Zhiyuan Hall · 2F</span></div>
+        </div>
+        <div class="card" data-machine="Admin Bldg" data-short="Admin Bldg" data-desc="~520 m away · Unavailable" data-status=down data-dist="520" data-cat="north" onclick="pick(this)" data-page-node-id="t0roUFOmIyAZZMQ5vifMDW">
+          <div class="head" data-page-node-id="qDxzy6kUvDoUrP9JeExzTC"><span class="name" data-page-node-id="SOjOAcRZEtOzm61RysP8SD">Admin Bldg</span><span class="pill r" data-page-node-id="TjGYqo7Vqcg5KMgYymAgBJ">UNAVAILABLE</span></div>
+          <div class="metric" data-page-node-id="4hSQM9ob4GyWHEA0utBrmI"><span class="l" data-page-node-id="HLFRECIbGIWnXM6biuxDW4">Toner</span><span class="bar" data-page-node-id="dCXZ8pciP28oM8m3m8YOBk"><span class="out" style="width:3%" data-page-node-id="nNj4VEfBhJQhhpeAtwvSwo"></span></span><span class="v" data-page-node-id="EaifG9ehJ3DH0jnkAL1jzi">0%</span></div>
+          <div class="metric" data-page-node-id="6yTFYhB9IFPXXUPAXuvZ1s"><span class="l" data-page-node-id="qOE3wW3xDHJkHth0exBlCc">Paper</span><span class="bar" data-page-node-id="ZBiQYotnwxDpRccCiAwEB5"><span class="out" style="width:100%" data-page-node-id="Kz1G8t9DsWAcyXEwCCffor"></span></span><span class="v" data-page-node-id="MFycLXstzTzHPEK6OZZHxa">250/500 sheets</span></div>
+          <div class="metric" data-page-node-id="Qefk0edQho9viD9N3hgwcS"><span class="l" data-page-node-id="hV80usUxrZI2WBj5lZS3D8">Queue</span><span class="bar" data-page-node-id="2sqArBfx9hDxn0sMbAieWN"><span class="out" style="width:3%" data-page-node-id="HWKMVtvWCrZ6IfI6AgRvZe"></span></span><span class="v" data-page-node-id="v0CfSOb6w059jLE1MTPQqw">Stopped</span></div>
+          <div class="meta" data-page-node-id="ZNthJLTdRVBJNyWWnEvA6v"><span data-page-node-id="5KZeQNFlRBD0I6rrXMwEDG">Distance <b data-page-node-id="41v0U7FYDHcX4wXssG3FwJ">~520 m</b></span><span data-page-node-id="XSOsaHyLIh55lXmbPvjx58">Wait <b data-page-node-id="dVVy8LQqbI6AgDo426bYe8">—</b></span><span data-page-node-id="CbFlLtNVeiAuh3IMRWVqIR">Admin Bldg · 3F</span></div>
+        </div>
+        <div class="card" data-machine="Gymnasium" data-short="Gymnasium" data-desc="~600 m away · Empty" data-status=ready data-dist="600" data-cat="north" onclick="pick(this)" data-page-node-id="cFEEEuCIlTMfykgzcxKXAl">
+          <div class="head" data-page-node-id="eYwkozLt2Tqaz6mQfeHaF4"><span class="name" data-page-node-id="2fUdarK6YUepkX10TB2BuS">Gymnasium</span><span class="pill g" data-page-node-id="Jq16Mbtzy44oWD1tFFNIjP">READY</span></div>
+          <div class="metric" data-page-node-id="nxSTl0AHDU8SHxBeKfFesz"><span class="l" data-page-node-id="L75sumGsmeOOgRgWS1DvnL">Toner</span><span class="bar" data-page-node-id="cB4wH07qERwF8RESxJC49x"><span class="good" style="width:81%" data-page-node-id="cD8tcf4EOeCPEvikFBoBLi"></span></span><span class="v" data-page-node-id="MZZEZiZbQdl5Ik08MFp2Ig">81%</span></div>
+          <div class="metric" data-page-node-id="EHLWKFPI2WXdXUyHzupDwy"><span class="l" data-page-node-id="Zso9G3waT3eQZWD3SyzRIh">Paper</span><span class="bar" data-page-node-id="AVrGJfN9GqS0PbxSF9eEx3"><span class="good" style="width:90%" data-page-node-id="G9i65dPaWlLgMGrmJqKRD4"></span></span><span class="v" data-page-node-id="Wb54lpYpCwnzESbZBq0g1c">450/500 sheets</span></div>
+          <div class="metric" data-page-node-id="MAUYGGmGRfr5T3ULu0IKC8"><span class="l" data-page-node-id="FdX0KJdV5uLbEB91slgSmX">Queue</span><span class="bar" data-page-node-id="VpDsJTOqvTKA5AIxg3aYMH"><span class="good" style="width:15%" data-page-node-id="GkYb3gRx3kgd2CHXHt4g8G"></span></span><span class="v" data-page-node-id="Lo4TmC5SO1NCpFOoMTsog6">Empty</span></div>
+          <div class="meta" data-page-node-id="2NhCsR0A195GvPuavawyOs"><span data-page-node-id="b5ME9UNzp9rRV6eEDWt91A">Distance <b data-page-node-id="6s7EAGKeB3xaABEIGXntMe">~600 m</b></span><span data-page-node-id="wYU5c8APBQynCPeJKSw3C6">Wait <b data-page-node-id="IIKhx14cEDNyJKnPXJEMHh">Ready now</b></span><span data-page-node-id="TQZTqcBtDAI83pONJgm5Bw">Gymnasium · 1F</span></div>
+        </div>
+        <div class="card" data-machine="Teaching Bldg 7" data-short="Teaching Bldg 7" data-desc="~720 m away · 3 ahead" data-status=ready data-dist="720" data-cat="south" onclick="pick(this)" data-page-node-id="azanbGlYJ2UT2voBfBOFF3">
+          <div class="head" data-page-node-id="ab5oLylwipDf50pR7oC1qL"><span class="name" data-page-node-id="YPb1MNXHmcTRYdHwmDkkhh">Teaching Bldg 7</span><span class="pill g" data-page-node-id="AtmyNt5Pim7jY8ZKsmzvQN">READY</span></div>
+          <div class="metric" data-page-node-id="zteoQrYQaaVkVWy5AYEqJU"><span class="l" data-page-node-id="50b7OforIQ3SrQJmb3sDmX">Toner</span><span class="bar" data-page-node-id="AGK1yXyOvwLqciUMygDxay"><span class="good" style="width:74%" data-page-node-id="rSp4wC8ucBZlNrJtQIBW47"></span></span><span class="v" data-page-node-id="NOXRGMfK9RmDRyB5y0lhCx">74%</span></div>
+          <div class="metric" data-page-node-id="gzkLhZ70uzwuE10qEQuCWG"><span class="l" data-page-node-id="MzCHoqYG8wQ2sD9dk0NaHt">Paper</span><span class="bar" data-page-node-id="7xT74bap9ulipx19ZH8xnq"><span class="good" style="width:72%" data-page-node-id="ijiO0Sd13QYMItPLmFW4Aq"></span></span><span class="v" data-page-node-id="IYBbFo66CGzbFBM8UZkVK2">360/500 sheets</span></div>
+          <div class="metric" data-page-node-id="4TOBCta9felDxmcmYN7JFe"><span class="l" data-page-node-id="N0HYCIGBY0iGggwphlwhI1">Queue</span><span class="bar" data-page-node-id="B9fltdoIjGp9GeszJHtDmj"><span class="good" style="width:45%" data-page-node-id="seIZjUICzQtsEMuMuPaq4n"></span></span><span class="v" data-page-node-id="fWXX1F9WRdgRHAzildWZ01">3 ahead</span></div>
+          <div class="meta" data-page-node-id="OOmHvB6aa2JV0MZ78dkvyJ"><span data-page-node-id="A2m3A3m9kSEExkU8PAf0Kp">Distance <b data-page-node-id="ppURt0ASDtXnSmmCs9p6cL">~720 m</b></span><span data-page-node-id="c0cCVK3qXU5qTNB0hKXmjK">Wait <b data-page-node-id="HiHrSN4qPGcaSivp3l0vEh">~3 min</b></span><span data-page-node-id="VV55IzIavNONF2KPi7HGcX">Teaching Bldg 7 · 1F</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Confirm -->
+    <section class="pg" id="pg-confirm" data-page-node-id="cyn0K7ZtHzQdHh1v9lmnJA">
+      <div class="content" data-page-node-id="lkvlHOaA6eY2HYavSQSwE3">
+        <h2 data-page-node-id="M0m4DYhAFwypC9OJ0HuXtd">Confirm Print</h2>
+        <p class="sub" data-page-node-id="NG1FULKNNjXG2vggLKNIXu">assignment.pdf · 6 pages · B&amp;W</p>
+        <div id="confirmBroken" data-page-node-id="EyY3tjouNz7k8K2G0JIFLs">
+        <div class="alert" data-page-node-id="eIVxZjzTwyycHNE6hfjNXr">
+          <b data-page-node-id="Gc6CWZZv2S9P5yIMRFN27g"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" data-page-node-id="nVCV97ycOcvUMO30Qj3P0W"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5" data-page-node-id="gFV7co0nQPFCZUHCw4tAip"/><path d="M8 4.5v4.2M8 11.2v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" data-page-node-id="tkKlf2DtMDxsgarFBhgyWE"/></svg><span id="curDevice" data-page-node-id="ipIfSfX081SUWMEoYMJ0Wh">Science Bldg 1</span> <span id="curStateText" data-page-node-id="bF9hKRfTqzH6FZ3rSyAJ4a">cannot print</span></b>
+          <p id="curDetail" data-page-node-id="xvRHFSfqPFeD1irmouAD06">PRN-N-01 · out of toner, paper jam, stalled print queue. The machine has been blocked to avoid a failed job and duplicate charges.</p>
+          <button class="btn report" onclick="openModal('report')" data-page-node-id="YWP0zDtpsu6ox6GDYdpG15">Report this machine</button>
+        </div>
+        <div class="nearby" data-page-node-id="ngyOGmA907ao65FQV61OCI">
+          <div class="lbl" data-page-node-id="yA3WwkE9iD8ZjLFhe75vyB">Nearby ready printers</div>
+          <div class="near-list" id="nearList" data-page-node-id="yrdZ5m5fwLQscOPyzDpY9k"></div>
+        </div>
+        </div>
+        <div id="confirmReady" style="display:none" data-page-node-id="UdkwuDUDYN2tqXXgDwN8uf">
+          <div class="ready-card" data-page-node-id="XRdacf1GVxADpihryUy6pw">
+            <div class="ready-head" data-page-node-id="DxRmt0Xt5pOAnQ1jkglthe"><span class="dot" data-page-node-id="MjAH6ZUqDVCaCZLlKIB4J3"></span><b id="readyName" data-page-node-id="kyd44im9rI4tnsTBK5XYxU">Library · #01</b><span class="pill g" data-page-node-id="TSA12A0W3RKsePbJTEkXa2">READY</span></div>
+            <p data-page-node-id="e3x26pvVRXjE8Hbkz5DsYK">Everything looks good · toner full · paper loaded · no queue. Ready to print now.</p>
+            <button class="btn pri" onclick="startPrint()" data-page-node-id="a7gqzSddECYO71CMezMiAf">Upload file &amp; print →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Job -->
+    <section class="pg" id="pg-job" data-page-node-id="VX8e7EThjPU5f9odAwgCy5">
+      <div class="content" data-page-node-id="a0czZbOjQ9lcoc2awpUjWd">
+        <h2 data-page-node-id="fbfOkDfhyWU1YKR4P9SiGO">Your Job</h2>
+        <p class="sub" id="jobSub" data-page-node-id="1iGozyfknt4OWAL3yCRorI">assignment.pdf · Science Bldg 1</p>
+        <div class="jobnote" id="jobNote" data-page-node-id="z3mnKnevqGcezAyQaK0MZ4">Ready printer confirmed · queue position 1</div>
+        <div class="step done" data-page-node-id="PxEA4uVCE3Ob1KGFjMOWun"><div class="num" data-page-node-id="oTK4Rpk3zWBLucKsXtrg3t">1</div><div data-page-node-id="RUQ0DdsE4i1gtRtzaeHoCu"><div class="st" data-page-node-id="s5OFgQDv9M7M6tLPHshmD9">Accepted</div><div class="sd" data-page-node-id="3ECdFv7bSFRaTDdgpXiCkT">Job received and queued</div></div></div>
+        <div class="step done active" data-page-node-id="wCZWnycvhqT6yeu0O5cJrz"><div class="num" data-page-node-id="PyXfwnOuMhQT0XszgkqBtn">2</div><div data-page-node-id="VysFl0PwXp8gpDNjolzv7P"><div class="st" data-page-node-id="QG7Q5u0iCZjgw4OsnBahbB">Printing</div><div class="sd" id="printPage" data-page-node-id="LPbllbCKVzH686cT3qJInu">Page 4 of 6</div></div></div>
+        <div class="step pending" data-page-node-id="kg7m2dVJRjI5CDs6YpMKdk"><div class="num" data-page-node-id="m9vcf3rGSgEY6yLhc1my7z">3</div><div data-page-node-id="w1zh3LFHaWETejVC17e7qH"><div class="st" data-page-node-id="5dxqES23YRsV58LusFnZVk">Ready to collect</div><div class="sd" data-page-node-id="FHVyb6ScAVLG2v0bakIsJj">You will be notified</div></div></div>
+        <div class="prog" data-page-node-id="nIFP8ta94aFsvlZSYVY9KJ">
+          <div class="prow" data-page-node-id="iT8EAsxz1fJkXWsdXLFlDa"><span data-page-node-id="KIUAtXvRga1Z1vHhYE5Sur">Estimated wait</span><span id="waitText" data-page-node-id="iClNMUUVrbh08yznB0SeMH">~1 min</span></div>
+          <div class="track" data-page-node-id="qLeOqzUFxELCFBfVc8vHLK"><span id="progressFill" data-page-node-id="zATMFmHaLm8X0QVxcq3cez"></span></div>
+          <div class="under" data-page-node-id="0L7diytAgtf5HEwDQ3Ua2D"><button class="link" onclick="openModal('cancel')" data-page-node-id="Q78jYqAt7BwNX7FmOeztKO">Cancel job / refund</button></div>
+          <div class="cancel-note" id="cancelNote" data-page-node-id="XQDt0qPJ4Q9XtiHDDVAiYv">Job cancelled · refund initiated to your original payment method.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Repair ticket -->
+    <section class="pg" id="pg-ticket" data-page-node-id="xu05BB5VsFfZZB0me3U3Zf">
+      <div class="content" data-page-node-id="HJQIroFwRu9zI1p0faDgXf">
+        <h2 data-page-node-id="y6nK7gfQd4IAGdEQ4ZTOOP">Repair Ticket</h2>
+        <p class="sub" id="ticketSub" data-page-node-id="jwEJ6o7SBqb25M8bNhl5Cj">Ticket #RP-2048 · Science Bldg 1</p>
+        <div class="ticket-card" data-page-node-id="DoJEvaOkZ38GyVddt15ILL">
+          <div class="ticket-head" data-page-node-id="yyBBK0QBaD1ZI93KrQC4Vx"><span class="pill a" id="ticketBadge" data-page-node-id="2tAXECHBs9vwhrxynOBsoD">In progress</span><b id="ticketTitle" data-page-node-id="AUYtOTBNjFEspskPx0XE9W">Out of toner, paper jam, stalled queue</b></div>
+          <div class="step done" data-page-node-id="LrEIpoPOpim85i8uH2h9Ej"><div class="num" data-page-node-id="rlDcEFkzSCwDfPxEcHd0CO">1</div><div data-page-node-id="a1SkyUIlR8dYfJ4rb2KZ5R"><div class="st" data-page-node-id="zDMydRt22KW34OWrHbxRf2">Accepted</div><div class="sd" data-page-node-id="WHkzpeMaWaOqsmc2UGKUMI">Report recorded and ticket created</div></div></div>
+          <div class="step done" data-page-node-id="DFyDsE3zaO96ruqS9hCnfv"><div class="num" data-page-node-id="Bzg6lLzBeYwUclAz014mSq">2</div><div data-page-node-id="FEGBRJGhbE7tuIKCDwo9gg"><div class="st" data-page-node-id="Qb7b9jA3woun0WU09BznuU">Dispatched</div><div class="sd" data-page-node-id="vmb4refvV7BuHb9SJGQcNg">A technician accepted the job and is on the way</div></div></div>
+          <div class="step active" id="tk3" data-page-node-id="1JSeE8GQgZGB3GEVknCjhl"><div class="num" data-page-node-id="Vkb7IkKd6vCUYEX2wP4pBk">3</div><div data-page-node-id="JUMLzSwYEYFTWB6aczvBkB"><div class="st" data-page-node-id="BfZLmjNb4RYy3CTwuE2W35">Resolved</div><div class="sd" id="tk3d" data-page-node-id="HhLqA3RkBvAA0S77XFD70z">Expected to finish within 15 min</div></div></div>
+        </div>
+        <div class="ticket-note" data-page-node-id="hdHzuKmroESBu0sZni8WJO">Once repaired, the machine returns to service and its status updates in the device list.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="dock hide" id="dock" data-page-node-id="pzSBqHD6RzP9WQo2L008F2">
+    <button class="btn pri" id="dockBtn" onclick="dockAction()" data-page-node-id="IotFQ5c4d5G4HwLpG0peH0">Print a document &rarr;</button>
+  </div>
+
+  <nav class="tabbar hide" id="tabbar" data-page-node-id="chCsGnHFEK7Xsf8oQI4sGA">
+    <button class="tab on" data-to="printers" onclick="go('printers')" data-page-node-id="6mvOFENGslMGCiOJHqLLmm"><svg viewBox="0 0 24 24" data-page-node-id="Gh2Q5JZUMZqZ0vklOL1HKj"><path d="M4 7h16v10H4zM8 17v3h8v-3M8 11h8" data-page-node-id="tEmvDLvkMclws6jSMBFQW9"/></svg>Devices</button>
+    <button class="tab" data-to="confirm" onclick="go('confirm')" data-page-node-id="bRIYqoCIXZ5Lxt1FsRp7XZ"><svg viewBox="0 0 24 24" data-page-node-id="vDwqae2PeUKel1xA9YApad"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 13h7M9 17h5" data-page-node-id="O2FABTBQSt0EGvOmDrNNbi"/></svg>Print</button>
+    <button class="tab" data-to="job" onclick="go('job')" data-page-node-id="NS7FR0IAI7Bx7kZZvMKoNp"><svg viewBox="0 0 24 24" data-page-node-id="rZExkc3mg9b3wbMm68hNAt"><circle cx="12" cy="12" r="9" data-page-node-id="PDuYOofZOl2Wsqmc9ql2lb"/><path d="M12 7v5l3 2" data-page-node-id="yOt5THZ3EA9FMWLYqOx4tM"/></svg>Job</button>
+      </nav>
+
+  <div class="toast" id="toast" data-page-node-id="fueu0hn06q9cDuEGpBvY4U"></div>
+  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()" data-page-node-id="GtcSfUIRW5Cd6pQ71CIHG3"><div class="dlg" id="dlg" data-page-node-id="W54Nl3v35B51zvb3qnKNKu"></div></div>
+</div>
+
+<script>
+  var timer;
+  var jobTimer=null, jobProgress=0, jobState='none', ticketTimer;
+  function toast(msg){
+    var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(timer); timer=setTimeout(function(){t.classList.remove('show');},3000);
+  }
+  var topCfg={
+    printers:{label:'Back to cover', act:function(){go('cover');}},
+    confirm:{label:'Back to devices', act:function(){go('printers');}},
+    job:{label:'Back to confirm', act:function(){go('confirm');}},
+    ticket:{label:'Back to confirm', act:function(){go('confirm');}}
+  };
+  function topBack(){var c=topCfg[currentPage]; if(c) c.act();}
+  function updateHereTag(){
+    var cards=document.querySelectorAll('#pg-printers .card');
+    for(var i=0;i<cards.length;i++){var h=cards[i].querySelector('.here');if(h)h.parentNode.removeChild(h);}
+    var t=activeDevice||cards[0]; if(!t) return;
+    var n=t.querySelector('.name'); if(!n) return;
+    var s=document.createElement('span'); s.className='here';
+    s.textContent=activeDevice?'Last used':'In front of you'; n.appendChild(s);
+  }
+  function reprint(){
+    go('printers');
+    var target=activeDevice;
+    if(!target) return;
+    var allChip=document.querySelector('#deviceHead .filter-all .chip');
+    if(allChip) filterMachines('all', allChip);
+    var cards=document.querySelectorAll('#pg-printers .card');
+    for(var i=0;i<cards.length;i++) cards[i].classList.remove('sel');
+    if(target.parentNode) target.classList.add('sel');
+    selectedDevice=target;
+    var vp=document.getElementById('viewport');
+    var vr=vp.getBoundingClientRect(), tr=target.getBoundingClientRect();
+    vp.scrollTop += (tr.top+tr.height/2)-(vr.top+vr.height/2);
+    toast('Selected '+target.dataset.machine+'\nPrinting again');
+  }
+  var dockCfg={
+    printers:{label:'Print a document &rarr;', act:function(){go('confirm');}},
+    job:{label:'Print another &rarr;', act:function(){reprint();}}
+  };
+  function dockAction(){var c=dockCfg[currentPage]; if(c) c.act();}
+  var currentPage='cover';
+
+  var selectedDevice=null;
+  var activeDevice=null;
+  function nearestReady(exclude){
+    var cards=Array.prototype.slice.call(document.querySelectorAll('#pg-printers .card'));
+    cards.sort(function(a,b){return (parseFloat(a.dataset.dist)||9999)-(parseFloat(b.dataset.dist)||9999);});
+    for(var i=0;i<cards.length;i++){
+      if(cards[i].dataset.status==='ready' && cards[i].dataset.machine!==exclude) return cards[i];
+    }
+    return null;
+  }
+  function renderNearList(cur){
+    var box=document.getElementById('nearList');
+    if(!box) return;
+    var cards=Array.prototype.slice.call(document.querySelectorAll('#pg-printers .card'));
+    cards=cards.filter(function(c){return c.dataset.status==='ready' && c.dataset.machine!==cur.dataset.machine;});
+    cards.sort(function(a,b){return (parseFloat(a.dataset.dist)||9999)-(parseFloat(b.dataset.dist)||9999);});
+    box.innerHTML='';
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i];
+      var it=document.createElement('button');
+      it.className='near-item';
+      it.innerHTML='<span class="ni-info">'+(i===0?'<span class="nearest">Nearest</span>':'')+'<span class="ni-top">'+c.dataset.machine+'</span><span class="ni-meta">'+c.dataset.desc+'</span></span><span class="ni-btn">Switch →</span>';
+      it.onclick=(function(dev){return function(){ switchToDevice(dev); };})(c);
+      box.appendChild(it);
+    }
+  }
+  function renderJob(){
+    // clear legacy nodes where the title .st was wrongly written as .step
+    var stale=document.querySelectorAll('#pg-job .step');
+    for(var b=stale.length-1;b>=0;b--){ if(!stale[b].querySelector('.num')) stale[b].className='st'; }
+    var steps=document.querySelectorAll('#pg-job .step');
+    var s1=steps[0],s2=steps[1],s3=steps[2];
+    var st1=s1.querySelector('.st'),sd1=s1.querySelector('.sd');
+    var st2=s2.querySelector('.st'),sd2=document.getElementById('printPage');
+    var st3=s3.querySelector('.st'),sd3=s3.querySelector('.sd');
+    var note=document.getElementById('jobNote');
+    var prog=document.querySelector('#pg-job .prog');
+    var under=document.querySelector('#pg-job .under');
+    var cancelBtn=under?under.querySelector('.link'):null;
+    var cn=document.getElementById('cancelNote');
+    var fill=document.getElementById('progressFill'),wait=document.getElementById('waitText');
+    s1.className='step pending'; s2.className='step pending'; s3.className='step pending';
+    note.className='jobnote'; cn.classList.remove('show');
+    prog.style.display=''; under.style.display='';
+    if(cancelBtn){ cancelBtn.disabled=false; cancelBtn.textContent='Cancel job / refund'; }
+    if(jobState==='rejected'){
+      note.textContent='Machine issue · job not accepted'; note.classList.add('rejected');
+      s1.className='step rejected'; st1.textContent='Job not accepted'; sd1.textContent='Current machine cannot print · job not submitted';
+      st2.textContent='Printing'; sd2.textContent='—'; st3.textContent='Ready to collect'; sd3.textContent='—';
+      prog.style.display='none';
+    }else if(jobState==='none'){
+      note.textContent='No print job in progress';
+      st1.textContent='Awaiting submission'; sd1.textContent='Upload a file to start printing';
+      st2.textContent='Printing'; sd2.textContent='—'; st3.textContent='Ready to collect'; sd3.textContent='—';
+      prog.style.display='none';
+    }else if(jobState==='printing'){
+      s1.className='step done'; st1.textContent='Accepted'; sd1.textContent='Job received and queued';
+      s2.className='step done active'; st2.textContent='Printing';
+      s3.className='step pending'; st3.textContent='Ready to collect'; sd3.textContent='You will be notified';
+      note.textContent='Ready printer confirmed · queue position 1';
+      renderJobProgress();
+    }else if(jobState==='ready'){
+      s1.className='step done'; st1.textContent='Accepted'; sd1.textContent='Job received and queued';
+      s2.className='step done'; st2.textContent='Print complete'; sd2.textContent='All 6 pages printed';
+      s3.className='step done'; st3.textContent='Ready to collect'; sd3.textContent='Printed · please pick up your document';
+      note.textContent='Print complete · ready for pickup';
+      fill.style.width='100%'; wait.textContent='0 sec';
+      if(cancelBtn){ cancelBtn.disabled=true; cancelBtn.textContent='Completed · cannot cancel'; }
+    }else if(jobState==='cancelled'){
+      note.textContent='Job cancelled · refund initiated'; note.classList.add('rejected');
+      s1.className='step done'; st1.textContent='Accepted'; sd1.textContent='Job was received';
+      s2.className='step rejected'; st2.textContent='Cancelled'; sd2.textContent='Printing stopped';
+      s3.className='step pending'; st3.textContent='Ready to collect'; sd3.textContent='—';
+      fill.style.width='0%'; wait.textContent='—';
+      if(cancelBtn){ cancelBtn.disabled=true; cancelBtn.textContent='Cancelled'; }
+      cn.classList.add('show');
+    }
+  }
+  function renderConfirm(){
+    var cur=selectedDevice||document.querySelector('#pg-printers .card');
+    if(!cur) return;
+    var status=cur.dataset.status||'ready';
+    var broken=(status!=='ready');
+    document.getElementById('confirmBroken').style.display = broken?'':'none';
+    document.getElementById('confirmReady').style.display = broken?'none':'';
+    if(broken){
+      var low=(status==='low');
+      var alertEl=document.querySelector('#confirmBroken .alert');
+      if(alertEl) alertEl.classList.toggle('low', low);
+      document.getElementById('curDevice').textContent=cur.dataset.machine;
+      document.getElementById('curStateText').textContent = low ? 'low on toner' : 'cannot print';
+      document.getElementById('curDetail').textContent = low
+        ? 'Toner is running low and print quality may be affected. Refill the toner or switch to another ready machine.'
+        : 'PRN-N-01 · out of toner, paper jam, stalled print queue. The machine has been blocked to avoid a failed job and duplicate charges.';
+      renderNearList(cur);
+    }else{
+      document.getElementById('readyName').textContent=cur.dataset.machine;
+    }
+  }
+  function refreshDevices(){
+    var sub=document.querySelector('#deviceHead .sub.refreshed span');
+    if(sub) sub.textContent='Refreshing…';
+    var allChip=document.querySelector('#deviceHead .filter-all .chip');
+    if(allChip) filterMachines('all', allChip);
+    toast('Device status refreshed\nUpdated just now');
+    setTimeout(function(){ if(sub) sub.textContent='Refreshed just now'; }, 650);
+  }
+  function uploadPrint(){
+    // Every time the cover action is used, start from the broken printer in front of the user
+    var broken=document.querySelector('#pg-printers .card[data-broken="1"]');
+    selectedDevice=broken||document.querySelector('#pg-printers .card');
+    go('confirm');
+  }
+  function go(id){
+    // Dismiss the previous page's toast and modal on page switch; otherwise toast fades on its own 3s timer
+    clearTimeout(timer);
+    document.getElementById('toast').classList.remove('show');
+    document.getElementById('modal').classList.remove('show');
+    currentPage=id;
+    var pages=document.querySelectorAll('.pg');
+    for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+    document.getElementById('pg-'+id).classList.add('active');
+    document.getElementById('tabbar').classList.toggle('hide', id==='cover'||id==='ticket');
+    var topbar=document.getElementById('topbar');
+    topbar.classList.toggle('hide', !topCfg[id]);
+    if(topCfg[id]) document.getElementById('tbLabel').textContent=topCfg[id].label;
+    document.getElementById('deviceHead').classList.toggle('hide', id!=='printers');
+    if(id==='printers') updateHereTag();
+
+    var dock=document.getElementById('dock');
+    dock.classList.toggle('hide', !dockCfg[id]);
+    if(dockCfg[id]) document.getElementById('dockBtn').innerHTML=dockCfg[id].label;
+    var tabs=document.querySelectorAll('.tab');
+    for(var j=0;j<tabs.length;j++) tabs[j].classList.toggle('on', tabs[j].dataset.to===id);
+    if(id==='confirm') renderConfirm();
+    if(id==='job'){
+      if(jobState==='none'||jobState==='rejected'){
+        var d=selectedDevice||activeDevice;
+        jobState=(d && d.dataset.status!=='ready')?'rejected':'none';
+      }
+      renderJob();
+    }
+    document.getElementById('viewport').scrollTop=0;
+  }
+  function filterMachines(kind, btn){
+    var chips=document.querySelectorAll('#deviceHead .chip');
+    for(var i=0;i<chips.length;i++) chips[i].classList.remove('on');
+    btn.classList.add('on');
+    var wrap=document.querySelector('#pg-printers .content');
+    var cards=Array.prototype.slice.call(document.querySelectorAll('#pg-printers .card'));
+    // Always show in the default order: nearest first, regardless of category
+    cards.sort(function(a,b){return (parseFloat(a.dataset.dist)||9999)-(parseFloat(b.dataset.dist)||9999);});
+    var shown=0;
+    for(var j=0;j<cards.length;j++){
+      var ok = (kind==='all'||kind==='near') ||
+               (kind==='ready' && cards[j].dataset.status==='ready') ||
+               (kind==='issues' && cards[j].dataset.status!=='ready') ||
+               (kind==='north' && cards[j].dataset.cat==='north') ||
+               (kind==='south' && cards[j].dataset.cat==='south');
+      cards[j].style.display = ok?'':'none';
+      if(ok){ shown++; wrap.appendChild(cards[j]); }
+    }
+    /* live count hidden with the removed status line */
+    document.getElementById('viewport').scrollTop=0;
+  }
+  function pick(el){
+    var cards=document.querySelectorAll('#pg-printers .card');
+    for(var i=0;i<cards.length;i++) cards[i].classList.remove('sel');
+    el.classList.add('sel');
+    selectedDevice=el;
+    toast('Selected '+el.dataset.machine);
+  }
+  function switchToDevice(d){
+    if(!d) return;
+    selectedDevice=d;
+    go('confirm');
+    toast('Switched to '+d.dataset.short+'\nPlease confirm to print');
+  }
+  function beginJob(d, note, msg){
+    activeDevice=d; selectedDevice=d; jobState='printing';
+    jobProgress=0;
+    document.getElementById('jobSub').textContent='assignment.pdf · '+d.dataset.machine;
+    go('job');
+    renderJobProgress();
+    startJobTimer();
+    toast(msg);
+  }
+  function stopJobTimer(){ if(jobTimer){clearInterval(jobTimer); jobTimer=null;} }
+  function renderJobProgress(){
+    var fill=document.getElementById('progressFill');
+    var wait=document.getElementById('waitText');
+    var page=document.getElementById('printPage');
+    var pct=Math.max(0,Math.min(100,jobProgress));
+    if(fill) fill.style.width=pct+'%';
+    if(page) page.textContent='Page '+Math.min(6,Math.max(1,Math.ceil(pct/100*6)))+' of 6';
+    if(wait) wait.textContent = pct>=100 ? '0 sec' : ('~'+Math.max(0,Math.ceil((100-pct)/100*40))+' sec');
+  }
+  function startJobTimer(){
+    stopJobTimer();
+    jobTimer=setInterval(function(){
+      if(jobState!=='printing'){ stopJobTimer(); return; }
+      jobProgress=Math.min(100, jobProgress+4);
+      renderJobProgress();
+      if(jobProgress>=100){
+        stopJobTimer(); jobState='ready'; renderJob();
+        toast('Printing complete\nPlease pick up your document');
+      }
+    }, 300);
+  }
+  function switchJob(){
+    var cur=selectedDevice||document.querySelector('#pg-printers .card');
+    var near=nearestReady(cur?cur.dataset.machine:'');
+    if(!near) return;
+    switchToDevice(near);
+  }
+  function startPrint(){
+    var d=selectedDevice||document.querySelector('#pg-printers .card');
+    if(!d) return;
+    beginJob(d, d.dataset.machine+' · ready printer confirmed', 'Sent to '+d.dataset.short+'\nYour job is printing');
+  }
+  function openModal(type){
+    var html='';
+    if(type==='report'){
+      var dev=selectedDevice||document.querySelector('#pg-printers .card');
+      var low=dev && dev.dataset.status==='low';
+      var tonerLabel=low?'Low toner':'Out of toner';
+      var c1='checked', c2=low?'':'checked', c3=low?'':'checked';
+      html='<h4>Report this machine</h4><p>Issues detected below - select all that apply.<br>You can add others; ops will be notified instantly.</p>'+
+        '<label class="opt"><input type="checkbox" name="issue" '+c1+'> '+tonerLabel+'</label>'+
+        '<label class="opt"><input type="checkbox" name="issue" '+c2+'> Paper jam</label>'+
+        '<label class="opt"><input type="checkbox" name="issue" '+c3+'> Queue stalled</label>'+
+        '<label class="opt"><input type="checkbox" name="issue" id="issueOther" onchange="toggleOther()"> Other</label>'+
+        '<input class="other-input" id="otherText" placeholder="Briefly describe the issue…" style="display:none">'+
+        '<div class="acts"><button class="btn sec" onclick="closeModal()">Never mind</button>'+
+        '<button class="btn pri" onclick="submitReport()">Send report</button></div>';
+    }else{
+      html='<h4>Cancel this job?</h4><p>Printing will stop immediately.<br>The full amount will be refunded to your original payment method.</p>'+
+        '<div class="acts"><button class="btn sec" onclick="closeModal()">Keep job</button>'+
+        '<button class="btn danger" onclick="confirmCancel()">Cancel &amp; refund</button></div>';
+    }
+    document.getElementById('dlg').innerHTML=html;
+    document.getElementById('modal').classList.add('show');
+  }
+  function closeModal(){document.getElementById('modal').classList.remove('show');}
+  function toggleOther(){
+    var r=document.getElementById('issueOther'), t=document.getElementById('otherText');
+    if(!r||!t) return;
+    t.style.display = r.checked?'block':'none';
+    if(r.checked) t.focus();
+  }
+  function submitReport(){
+    var r=document.getElementById('issueOther'), t=document.getElementById('otherText');
+    if(r && r.checked && t && !t.value.trim()){ toast('Please describe the issue first'); return; }
+    var all=document.querySelectorAll('.dlg input[name=issue]'), anyChecked=false, labels=[];
+    for(var i=0;i<all.length;i++){ if(all[i].checked){ anyChecked=true; labels.push(all[i].parentNode.textContent.trim()); } }
+    if(!anyChecked){ toast('Please select at least one issue'); return; }
+    var dev=selectedDevice||document.querySelector('#pg-printers .card');
+    document.getElementById('ticketSub').textContent='Ticket #RP-2048 · '+(dev?dev.dataset.machine:'—');
+    document.getElementById('ticketTitle').textContent=labels.join(', ');
+    var b=document.getElementById('ticketBadge'), t3=document.getElementById('tk3');
+    b.textContent='In progress'; b.className='pill a';
+    t3.className='step active';
+    document.getElementById('tk3d').textContent='Expected to finish within 15 min';
+    closeModal(); go('ticket'); toast('Report submitted\nTicket created');
+    clearTimeout(ticketTimer);
+    ticketTimer=setTimeout(function(){
+      b.textContent='Resolved'; b.className='pill g';
+      t3.className='step done';
+      document.getElementById('tk3d').textContent='Machine repaired · ticket closed';
+    }, 3500);
+  }
+  function confirmCancel(){
+    closeModal(); stopJobTimer(); jobState='cancelled';
+    renderJob();
+    toast('Job cancelled · refund initiated');
+  }
+</script>
+</body>
+</html>
