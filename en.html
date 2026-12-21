@@ -41,9 +41,25 @@
   .viewport{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
     scrollbar-width:none;background:#fff;position:relative;}
   .viewport::-webkit-scrollbar{display:none;}
-  .pg{display:none;min-height:100%;animation:fade .28s ease;}
+  .pg{display:none;min-height:100%;}
   .pg.active{display:block;}
   @keyframes fade{from{opacity:0}to{opacity:1}}
+  /* Page transition: slide in from right (left-swipe feel) */
+  @keyframes slideLeft{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+  /* Cross-fade (soft dissolve between states) */
+  @keyframes crossFade{from{opacity:0}to{opacity:1}}
+  /* Staggered rise-in for lists / timeline steps */
+  @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  /* Badge / pill color-pop */
+  @keyframes popIn{0%{opacity:0;transform:scale(.85)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+  /* Toast slide-in (from bottom) */
+  @keyframes toastSlide{from{opacity:0;transform:translate(-50%,-30%)}to{opacity:1;transform:translate(-50%,-50%)}}
+  /* Modal dialog pop-up */
+  @keyframes dlgPop{from{opacity:0;transform:scale(.9) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  /* Modal backdrop dim */
+  @keyframes backdropDim{from{opacity:0}to{opacity:1}}
+  .pg.anim-slide{animation:slideLeft .30s cubic-bezier(.22,.61,.36,1);}
+  .pg.anim-fade{animation:crossFade .28s ease;}
 
   /* ---------- Fixed top back bar (outside the scroll area) ---------- */
   .topbar{height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px;
@@ -157,12 +173,18 @@
     font-size:9px;color:#94a3b8;}
   .card .meta b{color:#475569;font-weight:650;}
   .card{border:1px solid #e6ebf2;border-radius:12px;padding:12px 12px;margin-bottom:8px;background:#fff;cursor:pointer;transition:all .18s;}
+  #pg-printers .card{animation:riseIn .30s ease backwards;}
+  #pg-printers .card:nth-child(1){animation-delay:.03s;} #pg-printers .card:nth-child(2){animation-delay:.07s;}
+  #pg-printers .card:nth-child(3){animation-delay:.11s;} #pg-printers .card:nth-child(4){animation-delay:.15s;}
+  #pg-printers .card:nth-child(5){animation-delay:.19s;} #pg-printers .card:nth-child(6){animation-delay:.23s;}
+  #pg-printers .card:nth-child(n+7){animation-delay:.27s;}
   .card.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14);background:linear-gradient(180deg,#f3f8ff,#fff 55%);}
   .here{display:inline-flex;align-items:center;font-size:9px;font-weight:750;color:#fff;background:var(--blue);
     border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:1px;white-space:nowrap;}
   .head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .name{font-size:13.5px;font-weight:700;}
   .pill{font-size:9px;font-weight:750;padding:3px 8px;border-radius:999px;white-space:nowrap;}
+  .pill.pop{animation:popIn .38s cubic-bezier(.22,.61,.36,1);}
   .pill.g{color:#15803d;background:#eaf7ee;} .pill.a{color:#b45309;background:#fff5e6;} .pill.r{color:#b91c1c;background:#fff1f1;}
   .metric{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;margin-top:6px;font-size:10px;}
   .metric{grid-template-columns:28px 1fr auto;gap:6px;}
@@ -214,6 +236,11 @@
   .step{display:grid;grid-template-columns:25px 1fr;gap:11px;position:relative;padding-bottom:19px;}
   .step:not(:last-child)::before{content:"";position:absolute;left:12px;top:25px;bottom:2px;width:2px;background:#e2e8f0;}
   .step.done:not(:last-child)::before{background:#bfdbfe;}
+  /* timeline steps fade in staggered */
+  #pg-ticket .step,#pg-job .step{animation:riseIn .34s ease backwards;}
+  #pg-ticket .step:nth-child(1),#pg-job .step:nth-child(1){animation-delay:.05s;}
+  #pg-ticket .step:nth-child(2),#pg-job .step:nth-child(2){animation-delay:.14s;}
+  #pg-ticket .step:nth-child(3),#pg-job .step:nth-child(3){animation-delay:.23s;}
   .num{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;
     background:#e8edf5;color:#94a3b8;position:relative;z-index:1;}
   .step.done .num{background:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.10);}
@@ -234,7 +261,7 @@
   .link:disabled{color:#94a3b8;cursor:not-allowed;}
   .cancel-note{display:none;margin-top:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;
     padding:10px;font-size:10.5px;color:var(--muted);line-height:1.7;}
-  .cancel-note.show{display:block;}
+  .cancel-note.show{display:block;animation:riseIn .32s ease;}
   .ticket-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:4px;}
   .ticket-head{display:flex;align-items:center;gap:9px;margin-bottom:18px;flex-wrap:wrap;}
   .ticket-head b{font-size:12.5px;}
@@ -261,11 +288,12 @@
   /* ---------- Toast & modal (scoped to the screen) ---------- */
   .toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-38%);background:rgba(17,24,39,.92);color:#fff;
     padding:11px 16px;border-radius:10px;font-size:12px;line-height:1.5;max-width:86%;text-align:center;
-    box-shadow:0 14px 35px rgba(15,23,42,.25);white-space:pre-line;opacity:0;pointer-events:none;transition:all .25s;z-index:80;}
-  .toast.show{opacity:1;transform:translate(-50%,-50%);}
+    box-shadow:0 14px 35px rgba(15,23,42,.25);white-space:pre-line;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:80;}
+  .toast.show{opacity:1;transform:translate(-50%,-50%);animation:toastSlide .28s cubic-bezier(.22,.61,.36,1);}
   .modal{position:absolute;inset:0;background:rgba(15,23,42,.15);display:none;place-items:center;z-index:90;padding:20px;}
-  .modal.show{display:grid;}
+  .modal.show{display:grid;animation:backdropDim .22s ease;}
   .dlg{background:#fff;border-radius:18px;width:100%;max-width:360px;padding:23px;box-shadow:0 25px 70px rgba(15,23,42,.25);}
+  .modal.show .dlg{animation:dlgPop .26s cubic-bezier(.22,.61,.36,1);}
   .dlg h4{margin:0 0 8px;font-size:17px;} .dlg p{margin:0 0 15px;font-size:12px;color:var(--muted);line-height:1.7;}
   .opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
     margin-bottom:8px;font-size:12px;cursor:pointer;}
@@ -534,6 +562,11 @@
     job:{label:'Back to confirm', act:function(){go('confirm');}},
     ticket:{label:'Back to confirm', act:function(){go('confirm');}}
   };
+  // Per-page transition animation: 'slide' = slide in from right, 'fade' = cross-fade
+  var pageAnim={
+    cover:'fade', printers:'fade', confirm:'slide',
+    job:'slide', ticket:'slide'
+  };
   function topBack(){var c=topCfg[currentPage]; if(c) c.act();}
   function updateHereTag(){
     var cards=document.querySelectorAll('#pg-printers .card');
@@ -686,7 +719,12 @@
     currentPage=id;
     var pages=document.querySelectorAll('.pg');
     for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
-    document.getElementById('pg-'+id).classList.add('active');
+    var pg=document.getElementById('pg-'+id);
+    pg.classList.remove('anim-slide','anim-fade');
+    // force reflow so the animation restarts even when re-entering the same page
+    void pg.offsetWidth;
+    pg.classList.add(pageAnim[id]==='slide'?'anim-slide':'anim-fade');
+    pg.classList.add('active');
     document.getElementById('tabbar').classList.toggle('hide', id==='cover'||id==='ticket');
     var topbar=document.getElementById('topbar');
     topbar.classList.toggle('cover-mode', id==='cover');
@@ -770,6 +808,9 @@
       renderJobProgress();
       if(jobProgress>=100){
         stopJobTimer(); jobState='ready'; renderJob();
+        // badge fade/pop on the "Ready to collect" step + completion toast slides in
+        var s3=document.querySelector('#pg-job .step:nth-child(3) .num');
+        if(s3){ s3.style.animation='none'; void s3.offsetWidth; s3.style.animation='popIn .4s cubic-bezier(.22,.61,.36,1)'; }
         toast('Printing complete\nPlease pick up your document');
       }
     }, 300);
@@ -834,6 +875,9 @@
       b.textContent='Resolved'; b.className='pill g';
       t3.className='step done';
       document.getElementById('tk3d').textContent='Machine repaired · ticket closed';
+      // pop animation for the amber→green badge transition
+      b.classList.add('pop');
+      setTimeout(function(){ b.classList.remove('pop'); }, 420);
     }, 3500);
   }
   function confirmCancel(){
