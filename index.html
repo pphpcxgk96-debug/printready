@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="kYm1PIC1SYRoWAJXaWCcwJ">
+<head data-page-node-id="ilttjCnAG9xSL6GOfhRqLz">
+<meta charset="UTF-8" data-page-node-id="wjzv5Zi3BNDbuAvSGEBDhf" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" data-page-node-id="7CcHaNC2AQVxzq90dUsbfW" />
+<meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="Lmeuli37s1oWhPfHPKVQDC" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="OhhLJkHa8RTW0TZVBRrZqt" />
+<title>PrintReady</title>
+<style>
+  :root {
+    --navy:#111827; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#eff6ff;
+    --green:#16a34a; --amber:#d97706; --red:#dc2626; --canvas:#f4f7fb;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;padding:0;overflow:hidden;}
+  body{font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);
+    background:#0b1220;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;align-items:center;}
+
+  /* Phone screen: centered on desktop, edge-to-edge on a real phone */
+  .app{width:390px;height:844px;max-height:100dvh;background:#fff;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.45);border-radius:30px;}
+  @media (max-width:480px){
+    .app{width:100%;height:100dvh;max-height:none;border-radius:0;box-shadow:none;}
+  }
+
+  /* ---------- Status bar ---------- */
+  .status{height:calc(44px + env(safe-area-inset-top));flex:0 0 calc(44px + env(safe-area-inset-top));
+    background:#fff;display:flex;align-items:flex-end;justify-content:space-between;
+    padding:0 22px 6px;font-size:12px;font-weight:700;color:#0f172a;position:relative;z-index:3;}
+  .status .right{display:flex;align-items:center;gap:5px;}
+  .status svg{display:block;}
+  .caps{position:absolute;right:12px;top:calc(52px + env(safe-area-inset-top));z-index:5;display:flex;align-items:center;
+    height:32px;border:1px solid rgba(15,23,42,.10);border-radius:18px;background:rgba(255,255,255,.86);
+    backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(15,23,42,.06);}
+  .caps i{width:36px;height:30px;display:grid;place-items:center;font-style:normal;cursor:pointer;}
+  .caps .dots::after{content:"•••";letter-spacing:1px;font-size:13px;color:#334155;}
+  .caps .sep{width:1px;height:16px;background:#e2e8f0;}
+  .caps .target::after{content:"";width:14px;height:14px;border:2px solid #334155;border-radius:50%;
+    box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 7px #334155;}
+
+  .viewport{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;background:#fff;position:relative;}
+  .viewport::-webkit-scrollbar{display:none;}
+  .pg{display:none;min-height:100%;animation:fade .28s ease;}
+  .pg.active{display:block;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  /* ---------- Fixed top back bar (outside the scroll area) ---------- */
+  .topbar{height:36px;flex:0 0 36px;display:flex;align-items:center;padding:0 20px;
+    background:#fff;border-bottom:1px solid var(--line);z-index:5;}
+  .topbar.hide{display:none;}
+  .device-head{flex:0 0 auto;background:#fff;padding:14px 20px 12px;border-bottom:1px solid var(--line);z-index:5;}
+  .device-head.hide{display:none;}
+  .device-head h2{margin:0;font-size:18px;line-height:1.25;}
+  #pg-printers>.content{padding-top:16px;}
+  .topbar .tb-back{border:0;background:none;color:var(--blue);font:650 12px Inter,-apple-system,sans-serif;
+    cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:3px;}
+
+  /* ---------- Primary page-to-page action, docked above the tab bar ---------- */
+  .dock{flex:0 0 auto;padding:10px 20px 18px;background:#fff;z-index:6;}
+  .dock.hide{display:none;}
+  .dock .btn{margin:0;}
+
+  /* ---------- Bottom tabBar ---------- */
+  .tabbar{height:calc(62px + env(safe-area-inset-bottom));flex:0 0 calc(62px + env(safe-area-inset-bottom));
+    display:flex;border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -4px 16px rgba(15,23,42,.03);z-index:4;}
+  .tab{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;color:#94a3b8;font:600 10px Inter,-apple-system,sans-serif;cursor:pointer;padding:6px 0;}
+  .tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .tab.on{color:var(--blue);}
+  .tabbar.hide{display:none;}
+
+  /* ---------- Cover ---------- */
+  /* Pin the cover to the whole viewport so the blue gradient fills the screen with no white gap */
+  #pg-cover.active{height:100%;}
+  .cover{position:absolute;inset:0;background:linear-gradient(155deg,#0f172a 0%,#1e3a8a 46%,#2563eb 100%);
+    color:#fff;padding:calc(96px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;overflow:hidden;}
+  .glow{position:absolute;width:420px;height:420px;border-radius:50%;right:-190px;top:80px;
+    background:radial-gradient(circle,rgba(96,165,250,.28),transparent 68%);z-index:0;}
+  .cover::before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;
+    background:radial-gradient(circle,rgba(96,165,250,.30),transparent 68%);right:-130px;top:60px;}
+  .cover::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.10);
+    left:-120px;bottom:70px;}
+  .cover h1{font-size:42px;line-height:1.05;margin:0;letter-spacing:-2px;font-weight:800;text-align:center;}
+  .cover-top{text-align:center;position:relative;z-index:1;}
+  .cover-top .tagline{display:none;}
+  .cover-center{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;z-index:1;}
+  .cover-art{flex:1 1 auto;min-height:0;display:grid;place-items:center;}
+  .cover-art .art-svg{height:100%;max-height:230px;width:100%;max-width:280px;}
+  .live-bar{flex:0 0 30px;margin:4px 16px 12px;height:30px;border:none;background:transparent;
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font-size:11.5px;}
+  .live-bar .lb-l{display:flex;align-items:center;gap:7px;}
+  .live-bar .lb-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18);}
+  .live-bar .lb-r{color:#bfdbfe;}
+  .cover-actions{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1;}
+  .action-card{width:100%;display:flex;align-items:center;gap:14px;border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.10);border-radius:16px;padding:12px 16px;color:#fff;text-align:left;
+    cursor:pointer;font:inherit;transition:background .18s,transform .18s;}
+  .action-card:active{transform:scale(.985);}
+  .action-card.primary{background:#fff;color:#1d4ed8;border-color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18);}
+  .action-card .ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);
+    display:grid;place-items:center;flex:0 0 auto;}
+  .action-card.primary .ic{background:#eff6ff;}
+  .action-card .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .action-card .txt{flex:1;}
+  .action-card b{display:block;font-size:15px;font-weight:750;line-height:1.2;white-space:nowrap;}
+  .action-card .desc{display:block;font-size:11px;opacity:.78;margin-top:3px;}
+  .action-card .arrow{font-size:20px;font-weight:700;}
+  .action-card .arrow-group{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+  .action-card .dev-stack{display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:0 0 auto;}
+  .action-card .auto-tag{display:block;font-size:9px;line-height:1;font-weight:750;color:#fff;background:var(--blue);border-radius:999px;padding:3px 7px;white-space:nowrap;}
+  .action-card .device-inline{display:block;font-size:8px;font-weight:700;color:#2563eb;background:#eff6ff;border:1px solid #dbeafe;border-radius:999px;padding:2px 6px;white-space:nowrap;}
+
+  /* ---------- Content screens ---------- */
+  .content{padding:20px 20px 30px;}
+  .content h2{margin:0 0 2px;font-size:19px;letter-spacing:-.5px;font-weight:750;}
+  .sub{margin:0 0 18px;font-size:11px;color:var(--muted);}
+  .back{border:0;background:none;color:var(--blue);font:600 11px Inter,sans-serif;cursor:pointer;
+    padding:0 0 12px;display:inline-flex;align-items:center;gap:3px;}
+  .live{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--muted);margin-bottom:12px;}
+  .live .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.12);}
+  .sub.refreshed{display:flex;align-items:center;gap:5px;margin:8px 0 12px;}
+  .sub.refreshed .rico{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;transition:transform .25s;}
+  .sub.refreshed .rico:active{transform:rotate(180deg);}
+  .sub.refreshed span{display:inline-block;transform:translateY(-2px);}
+  .sub.refreshed .sort-hint{font-style:normal;font-size:9px;color:#94a3b8;margin-left:3px;white-space:nowrap;}
+  .filter-all{display:flex;gap:6px;margin:0 0 10px;}
+  .filter-all .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .filter-group{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  .filter-group + .filter-group{margin-top:12px;}
+  .filter-group .flabel{font-size:9px;font-weight:750;color:#94a3b8;letter-spacing:.6px;white-space:nowrap;flex:0 0 auto;min-width:30px;}
+  .filters{display:flex;gap:6px;margin:0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;flex:1;min-width:0;}
+  .filters::-webkit-scrollbar{display:none;}
+  .chip{border:1px solid var(--line);background:#fff;color:#64748b;border-radius:999px;padding:6px 12px;
+    font:650 10.5px Inter,sans-serif;white-space:nowrap;cursor:pointer;transition:all .18s;}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .filters.place .chip.on{background:var(--blue-dark);border-color:var(--blue-dark);}
+  .card .meta{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:7px;padding-top:7px;border-top:1px solid #f1f5f9;
+    font-size:9px;color:#94a3b8;}
+  .card .meta b{color:#475569;font-weight:650;}
+  .card{border:1px solid #e6ebf2;border-radius:12px;padding:12px 12px;margin-bottom:8px;background:#fff;cursor:pointer;transition:all .18s;}
+  .card.sel{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14);background:linear-gradient(180deg,#f3f8ff,#fff 55%);}
+  .here{display:inline-flex;align-items:center;font-size:9px;font-weight:750;color:#fff;background:var(--blue);
+    border-radius:999px;padding:3px 7px;margin-left:6px;vertical-align:1px;white-space:nowrap;}
+  .head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .name{font-size:13.5px;font-weight:700;}
+  .pill{font-size:9px;font-weight:750;padding:3px 8px;border-radius:999px;white-space:nowrap;}
+  .pill.g{color:#15803d;background:#eaf7ee;} .pill.a{color:#b45309;background:#fff5e6;} .pill.r{color:#b91c1c;background:#fff1f1;}
+  .metric{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;margin-top:6px;font-size:10px;}
+  .metric{grid-template-columns:28px 1fr auto;gap:6px;}
+  .metric .l{color:#94a3b8;} .metric .v{color:#334155;font-weight:600;font-size:9.5px;white-space:nowrap;}
+  .bar{height:5px;border-radius:99px;background:#eef2f7;overflow:hidden;}
+  .bar>span{display:block;height:100%;border-radius:99px;}
+  .bar .good{background:linear-gradient(90deg,#22c55e,#16a34a);}
+  .bar .low{background:linear-gradient(90deg,#fbbf24,#f59e0b);}
+  .bar .out{width:3px;background:#fca5a5;}
+  .btn{width:100%;border:0;border-radius:11px;padding:13px;font:700 13px Inter,-apple-system,sans-serif;
+    cursor:pointer;transition:all .18s;}
+  .btn:active{transform:scale(.98);}
+  .btn.pri{background:var(--blue);color:#fff;} .btn.sec{background:#f1f5f9;color:var(--blue);margin-top:9px;}
+
+  /* ---------- Confirm ---------- */
+  .alert{background:#fff1f1;border:1px solid #fecaca;border-radius:14px;padding:14px;margin-bottom:22px;}
+  .alert b{display:flex;align-items:center;gap:7px;color:#b91c1c;font-size:13px;margin-bottom:7px;}
+  .alert p{margin:0;color:#7f1d1d;font-size:11px;line-height:1.75;}
+  /* Confirm: report box + heading fixed; only the nearby device list scrolls */
+  #pg-confirm.active{height:100%;}
+  #pg-confirm .content{height:100%;display:flex;flex-direction:column;padding-bottom:12px;}
+  #confirmBroken{display:flex;flex-direction:column;flex:1;min-height:0;}
+  .nearby{border:1.5px dashed #a9b8cc;border-radius:14px;padding:14px;flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;}
+  .nearby .lbl{font-size:9px;font-weight:750;color:#94a3b8;letter-spacing:.5px;flex:0 0 auto;}
+  .near-list{margin-top:10px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .near-list::-webkit-scrollbar{display:none;}
+  .near-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e6ebf2;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;cursor:pointer;text-align:left;font:inherit;transition:all .18s;}
+  .near-item:last-child{margin-bottom:0;}
+  .near-item:active{background:#f3f8ff;border-color:#bfdbfe;}
+  .near-item .ni-info{min-width:0;flex:1;}
+  .near-item .ni-top{font-size:13px;font-weight:700;color:var(--ink);}
+  .near-item .ni-meta{font-size:10.5px;color:var(--muted);margin-top:2px;display:block;}
+  .near-item .ni-btn{flex:0 0 auto;border:0;background:none;color:var(--blue);font:700 12px Inter,-apple-system,sans-serif;padding:6px 0 6px 8px;cursor:pointer;white-space:nowrap;}
+  .nearest{display:block;width:fit-content;font-size:9px;font-weight:750;color:#fff;background:var(--blue);border-radius:999px;padding:2px 7px;margin:0 0 5px;}
+  .alert .btn.report{margin-top:12px;background:#fff;border:1px solid #fecaca;color:#b91c1c;font-size:12px;}
+  .alert.low{background:#fffbeb;border-color:#fde68a;} .alert.low b{color:#b45309;} .alert.low p{color:#92400e;}
+  .alert.low .btn.report{border-color:#fde68a;color:#b45309;}
+  .other-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:-2px 0 8px;
+    font:12px Inter,-apple-system,"PingFang SC",sans-serif;color:var(--ink);resize:none;}
+  .other-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.10);}
+  .ready-card{border:1px solid #bbf7d0;background:#f0fdf4;border-radius:14px;padding:16px;}
+  .ready-head{display:flex;align-items:center;gap:7px;}
+  .ready-head .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.12);}
+  .ready-head b{font-size:14px;flex:1;}
+  .ready-card p{margin:10px 0 14px;font-size:11px;color:#15803d;line-height:1.6;}
+
+  /* ---------- Job ---------- */
+  .jobnote{font-size:10px;color:var(--blue);font-weight:650;margin:-2px 0 18px;}
+  .step{display:grid;grid-template-columns:25px 1fr;gap:11px;position:relative;padding-bottom:19px;}
+  .step:not(:last-child)::before{content:"";position:absolute;left:12px;top:25px;bottom:2px;width:2px;background:#e2e8f0;}
+  .step.done:not(:last-child)::before{background:#bfdbfe;}
+  .num{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;
+    background:#e8edf5;color:#94a3b8;position:relative;z-index:1;}
+  .step.done .num{background:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.10);}
+  .step.active .num{animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(37,99,235,.10)}50%{box-shadow:0 0 0 7px rgba(37,99,235,.04)}}
+  .st{font-size:12.5px;font-weight:700;margin:3px 0 2px;} .sd{font-size:10.5px;color:var(--muted);}
+  .step.pending .st{color:#94a3b8;}
+  .jobnote.rejected{color:#b91c1c;}
+  .step.rejected .st{color:#b91c1c;}
+  .step.rejected .num{background:#fff1f1;color:#b91c1c;box-shadow:0 0 0 4px rgba(220,38,38,.08);}
+  .job-empty{margin-top:2px;padding:14px;border:1px solid #fecaca;background:#fff7f7;border-radius:12px;font-size:11px;color:#b91c1c;line-height:1.7;}
+  .prog{margin-top:3px;padding-top:15px;border-top:1px solid #f1f5f9;}
+  .prow{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:8px;}
+  .track{height:7px;border-radius:99px;background:#edf1f7;overflow:hidden;}
+  .track>span{display:block;height:100%;width:65%;border-radius:99px;background:linear-gradient(90deg,#3b82f6,#2563eb);transition:width .5s;}
+  .under{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;font-size:10px;color:var(--muted);}
+  .link{border:0;background:none;color:var(--blue);font:700 10px Inter,sans-serif;cursor:pointer;white-space:nowrap;}
+  .link:disabled{color:#94a3b8;cursor:not-allowed;}
+  .cancel-note{display:none;margin-top:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;
+    padding:10px;font-size:10.5px;color:var(--muted);line-height:1.7;}
+  .cancel-note.show{display:block;}
+  .ticket-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:4px;}
+  .ticket-head{display:flex;align-items:center;gap:9px;margin-bottom:18px;flex-wrap:wrap;}
+  .ticket-head b{font-size:12.5px;}
+  .ticket-note{margin-top:16px;font-size:10.5px;color:var(--muted);line-height:1.7;border-top:1px solid #f1f5f9;padding-top:12px;}
+
+  /* ---------- Ops ---------- */
+  table{width:100%;border-collapse:collapse;font-size:10.5px;}
+  th{text-align:left;font-size:9px;color:#94a3b8;font-weight:750;padding:0 4px 8px;border-bottom:1px solid var(--line);}
+  td{padding:11px 4px;border-bottom:1px solid #f1f5f9;}
+  tr{cursor:pointer;} tbody tr:active{background:#f8fafc;}
+  td.m{font-weight:700;} td.t{color:#475569;}
+  .stats{margin-top:22px;}
+  .stats h4{font-size:9px;color:#94a3b8;letter-spacing:.8px;margin:0 0 9px;}
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:12px;}
+  .stat .val{font-size:22px;font-weight:750;letter-spacing:-.6px;}
+  .stat .val.blue{color:var(--blue);}
+  .stat .lab{font-size:9.5px;color:var(--muted);margin-top:5px;line-height:1.5;}
+  .spark{display:flex;align-items:flex-end;gap:3px;height:18px;margin-top:12px;}
+  .spark i{flex:1;border-radius:2px 2px 0 0;background:#bfdbfe;}
+  .spark i:last-child{background:var(--blue);}
+  .note{margin-top:18px;font-size:10px;color:#94a3b8;line-height:1.7;border-top:1px solid #f1f5f9;padding-top:12px;}
+
+  /* ---------- Toast & modal (scoped to the screen) ---------- */
+  .toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-38%);background:rgba(17,24,39,.92);color:#fff;
+    padding:11px 16px;border-radius:10px;font-size:12px;line-height:1.5;max-width:86%;text-align:center;
+    box-shadow:0 14px 35px rgba(15,23,42,.25);white-space:pre-line;opacity:0;pointer-events:none;transition:all .25s;z-index:80;}
+  .toast.show{opacity:1;transform:translate(-50%,-50%);}
+  .modal{position:absolute;inset:0;background:rgba(15,23,42,.15);display:none;place-items:center;z-index:90;padding:20px;}
+  .modal.show{display:grid;}
+  .dlg{background:#fff;border-radius:18px;width:100%;max-width:360px;padding:23px;box-shadow:0 25px 70px rgba(15,23,42,.25);}
+  .dlg h4{margin:0 0 8px;font-size:17px;} .dlg p{margin:0 0 15px;font-size:12px;color:var(--muted);line-height:1.7;}
+  .opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    margin-bottom:8px;font-size:12px;cursor:pointer;}
+  .opt input{accent-color:var(--blue);}
+  .acts{display:flex;gap:9px;margin-top:16px;}
+  .acts .btn{margin:0;} .acts .btn.sec{background:#f1f5f9;color:#475569;}
+  .acts .btn.danger{background:var(--red);color:#fff;}
+</style>
+</head>
+<body data-page-node-id="FPVR2K4U69dswaoBMwaZBQ">
+<div class="app" data-page-node-id="YynzOQDF9AOQmBooK3YtcK">
+
+  <div class="status" data-page-node-id="PO6Y6ehSfG7eA6BdNE5YPD">
+    <span data-page-node-id="2Qj6OyhxPr5pvnAqgujyHn">9:41</span>
+    <span class="right" data-page-node-id="qH7VRpW5fHlhwKUoujFZ98">
+      <svg width="14" height="11" viewBox="0 0 14 11" fill="#0f172a" data-page-node-id="syOJ6HOfDkq6A7aUtd4FKt"><rect x="0" y="7" width="2.5" height="4" rx="1" data-page-node-id="DCEMGgeZHSTCXz0mBq2B78"/><rect x="4" y="5" width="2.5" height="6" rx="1" data-page-node-id="JqFSsYjnh9TCAba9BxFkNL"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="1" data-page-node-id="FVuvjYllCG6SGnxNEuzptH"/><rect x="12" y="0" width="2" height="11" rx="1" data-page-node-id="8D33wFJrQTXQEBhGZdJrU1"/></svg>
+      <svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" data-page-node-id="ZhWRLtzNcyGaqRpo2ngOpL"><path d="M1 4a9 9 0 0 1 12 0" data-page-node-id="IacXZcRmpjoDGxUgQOXuWQ"/><path d="M3.5 6.5a5.5 5.5 0 0 1 7 0" data-page-node-id="HMWzoOZQstSsMAEwiKEizl"/><circle cx="7" cy="9" r="1" fill="#0f172a" stroke="none" data-page-node-id="i3zHFHI9Z5SQAxJ3zGP6bv"/></svg>
+      <svg width="21" height="10" viewBox="0 0 21 10" fill="none" stroke="#0f172a" stroke-width="1.2" data-page-node-id="YtjVGrmkn6a8fflIopBQ3Q"><rect x="0.5" y="0.5" width="17" height="9" rx="2.5" data-page-node-id="l25now3EaUE6A2RMaeHmCh"/><rect x="2" y="2" width="13" height="6" rx="1" fill="#0f172a" data-page-node-id="5f87uG0IDYLu03L31Io1sG"/><path d="M19 3.5v3a2 2 0 0 0 0-3" fill="#0f172a" data-page-node-id="d5vSz0JAkZaXQ85qwgRRbi"/></svg>
+    </span>
+  </div>
+  <div class="caps" data-page-node-id="24epcPbOm8UNSGEHSPBbQS"><i class="dots" onclick="toast('小程序菜单')" data-page-node-id="Q6s0GkeqQb1UvpDNHH53UL"></i><i class="sep" data-page-node-id="KFGOFVc89HUY1AkbaPUB2k"></i><i class="target" onclick="go('cover')" data-page-node-id="Nuf6hiJPBHS0O666bmKUew"></i></div>
+
+  <div class="topbar hide" id="topbar" data-page-node-id="c0ZuhsFuGn235Ya1l3RLlN">
+    <button class="tb-back" id="tbBack" onclick="topBack()" data-page-node-id="5Rofy5rmd1kKqvQeHh7I7s">‹ <span id="tbLabel" data-page-node-id="69qEkC8ZCzEamHBi74JzNx">返回封面</span></button>
+  </div>
+
+  <div class="device-head hide" id="deviceHead" data-page-node-id="Vf1SrmgSWnPhkYUthdNr8r">
+        <h2 data-page-node-id="dWg26sFZF7D9sNagb02TYk">校园打印机</h2>
+        <p class="sub refreshed" data-page-node-id="0sO1ci2lVwFAwCe4LrK4xo"><svg class="rico" viewBox="0 0 24 24" onclick="refreshDevices()" title="点击刷新设备状态" data-page-node-id="svaL2ySrk6FaUKpjH77jOl"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" data-page-node-id="zutoIilnccqkQkBpzqaeA4"/></svg><span data-page-node-id="vytE6s7ZlAK89QXqBCh9My">刚刚刷新</span><em class="sort-hint" data-page-node-id="Euzsl9UYTdmeZ9nqZ0P99u">· 按距离由近到远</em></p>
+        <div class="filter-all" data-page-node-id="yNDOMuUJdmjrbODtse45n0">
+          <button class="chip on" onclick="filterMachines('all',this)" data-page-node-id="BL6LU83QtlGDevwqJSJYJe">全部 · 11</button>
+        </div>
+        <div class="filter-group" data-page-node-id="Nw02gPOqw00soLzqbrdPSM">
+          <span class="flabel" data-page-node-id="rZspA1qkjZPVkWXBYPHJyn">按状态</span>
+          <div class="filters" data-page-node-id="eXnM3yIRxBILKttoJDEiGi">
+            <button class="chip" onclick="filterMachines('ready',this)" data-page-node-id="rUokySbaAj309THAFgipt6">可用 · 7</button>
+            <button class="chip" onclick="filterMachines('issues',this)" data-page-node-id="isPSi9khEo3Lu3CmlCKMUF">异常 · 4</button>
+          </div>
+        </div>
+        <div class="filter-group" data-page-node-id="Z3XfeUQb2cpIQWqfNyhBfz">
+          <span class="flabel" data-page-node-id="2MLfHup2YBqhoV57w7SLpZ">按校区</span>
+          <div class="filters place" data-page-node-id="4j1DysCJF35MRpsUWCaga7">
+            <button class="chip" onclick="filterMachines('north',this)" data-page-node-id="13vVyQiMr8x7Lk9wU0Z7IJ">北校区 · 6</button>
+            <button class="chip" onclick="filterMachines('south',this)" data-page-node-id="K0HOzzZKRVFGd7IfFlEHZF">南校区 · 5</button>
+          </div>
+        </div>
+  </div>
+  <div class="viewport" id="viewport" data-page-node-id="Bi2y83WmwzXfahQfbTRpDh">
+
+    <!-- Cover -->
+    <section class="pg active" id="pg-cover" data-page-node-id="lF9Wi7ivyx6P9hL8bBoJKR">
+      <div class="cover" data-page-node-id="5EovCj2Js61EiJmoBXI4G5">
+        <div class="glow" data-page-node-id="kT9XCRYEEFfw5joSYvDjFE"></div>
+        <div class="cover-top" data-page-node-id="uL4dcZo9Y7Cj7s4cBFL9gW">
+          <h1 data-page-node-id="nCrnT5ZxGnclrvqbsFJkBP">PrintReady</h1>
+          <p class="tagline" data-page-node-id="74wQmMX38aEjfkPgjfBpUl">就近打印　·　即传即取</p>
+        </div>
+        <div class="cover-center" data-page-node-id="YQB3gJPOv3bGZonMLLKZm9">
+            <div class="cover-art" data-page-node-id="KLGUvI5R5e00Hu63DSAMoY">
+              <svg class="art-svg" viewBox="0 0 260 200" role="img" aria-label="Printer" data-page-node-id="mkCG8QINPbzdJhNmFOCiy0">
+                <g stroke="#ffffff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" data-page-node-id="X2nGWK6bQb74QeDYuDfC1i">
+                  <!-- paper feeding out from the top -->
+                  <path d="M96 60V30h68v30" data-page-node-id="RvVwO66XXAcEtLFH1p4sAx"/>
+                  <path d="M104 38h52M104 46h40" opacity="0.55" data-page-node-id="OrYcT8GkQBQkMSk584wmvj"/>
+                  <!-- main body -->
+                  <rect x="66" y="62" width="128" height="66" rx="12" data-page-node-id="FVabsWABTWPXW3oGNwbvHw"/>
+                  <!-- top scan cover line -->
+                  <path d="M78 74h104" opacity="0.5" data-page-node-id="JbMEFAnTk5Pg6RhCT5SX5u"/>
+                  <!-- control panel -->
+                  <circle cx="170" cy="96" r="4" fill="#4ade80" stroke="none" data-page-node-id="KG4QN6rFYxMCQ3EX6f1GzR"/>
+                  <circle cx="156" cy="96" r="3" fill="#93c5fd" stroke="none" data-page-node-id="oxAIKHba4xgGlY0U2NgJ20"/>
+                  <path d="M84 96h44" opacity="0.45" data-page-node-id="avYpHwMlXQWzb3RiWa3cXA"/>
+                  <!-- output tray with a printed sheet -->
+                  <path d="M92 128h76l14 34H78z" data-page-node-id="ivjDenvfFJZeN85StHjAKX"/>
+                  <path d="M104 138h52l8 18H96z" fill="#ffffff" opacity="0.18" stroke="none" data-page-node-id="Ovmi2phO8rC9JHfroaitJn"/>
+                  <path d="M112 145h36M112 151h26" stroke="#bfdbfe" stroke-width="2.5" opacity="0.9" data-page-node-id="VAtmDLKtBBrEaM4azNBkH4"/>
+                  <!-- little feet -->
+                  <path d="M96 162v8M164 162v8" data-page-node-id="1G4y2sZ0WQBLTmmdBkEHA1"/>
+                </g>
+                <g fill="#93c5fd" data-page-node-id="oEgqFEdQWUwFv2mgKQuvvQ">
+                  <circle cx="222" cy="70" r="4" data-page-node-id="kazVJIsQTRHDkCsASTdZq6"/>
+                  <circle cx="40" cy="120" r="3.5" opacity="0.85" data-page-node-id="TRQRVGrMmdBo5HFlYWPMQE"/>
+                </g>
+                <path d="M232 120h14M239 113v14" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round" data-page-node-id="4S3NhuCydVIEycwxhBOXte"/>
+              </svg>
+            </div>
+          <div class="live-bar" data-page-node-id="7s8BwZUexH1oWFXHEL28rQ">
+            <span class="lb-l" data-page-node-id="qA0XPnRMxBVpGrgTbH1xaf"><span class="lb-dot" data-page-node-id="x3Ep1UsMmRWnxdyiUVBJhk"></span>全校 7 台打印机可用</span>
+          </div>
+        </div>
+        <div class="cover-actions" data-page-node-id="TJzzsdR3XhEZCylBlYhKlK">
+          <button class="action-card primary" onclick="uploadPrint()" data-page-node-id="m32UtFNHBHuRkjukB9yPCU">
+            <span class="ic" data-page-node-id="DLtrB9AvgTA9q65G8qqA6T"><svg viewBox="0 0 24 24" data-page-node-id="ioSMjaEwGGtPC9s99ijfJu"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" data-page-node-id="FFHOuhCkdYlMD0GCJI8hE8"/></svg></span>
+            <span class="txt" data-page-node-id="gN6VpC4jMgThwHUnz3ALh8"><b data-page-node-id="1hrj7i2aeYQmF8Ws5lW9IJ">上传文件并打印</b></span>
+            <span class="arrow-group" data-page-node-id="4O5sQ2NPLiWYEFKFNPCKpo"><span class="dev-stack" data-page-node-id="QihMykIwvUaiEFeTgTZ5w3"><span class="auto-tag" data-page-node-id="O4DjM9s1iC3ZNT5tDokvsZ">面前这台</span><span class="device-inline" id="coverDevice" data-page-node-id="mUPOvhfEuWGLDtjRdd2iKG">理科1号楼</span></span><span class="arrow" data-page-node-id="2xrFXiSzUmtTPDXFsOK2tA">→</span></span>
+          </button>
+          <button class="action-card" onclick="go('printers')" data-page-node-id="RJkhwRfw8L8ZDv9j2oGBig">
+            <span class="ic" data-page-node-id="FKOajpRBE2rP5QASaNrDo9"><svg viewBox="0 0 24 24" data-page-node-id="Z1DiDfM1TbRC6AWpisvEBP"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" data-page-node-id="kXx1dTkc8kuOpPdpAk6t3W"/><path d="M6 14h12v7H6zM17 17h1" data-page-node-id="EnJBvHGxwqDVzjLKMr1l4w"/></svg></span>
+            <span class="txt" data-page-node-id="ka6Ag5DtjlhF1068SmKsGc"><b data-page-node-id="Vs63QVWmv08dMrigTPXbHT">附近打印机</b></span>
+            <span class="arrow" data-page-node-id="4Uewivs305Yi1ThyRtvFFV">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Devices -->
+    <section class="pg" id="pg-printers" data-page-node-id="lyH4PrKz6h3tYBLz4LDQOX">
+      <div class="content" data-page-node-id="XEh29CxmvwMAfhFiesoYSe">
+        <div class="card sel" data-machine="理科1号楼" data-short="理科1号楼" data-desc="约 20 米 · 不可用" data-status=down data-dist="20" data-cat="north" data-broken="1" onclick="pick(this)" data-page-node-id="pWbu9OulKwVBmCoZbPSCuf">
+          <div class="head" data-page-node-id="Vd9QIbuEfk5PaQOr5ctq2z"><span class="name" data-page-node-id="GPrTIm4pRPxDsKgcX5LqGl">理科1号楼<span class="here" data-page-node-id="qZBJ84uc2Z8WONQA90DVwS">面前这台</span></span><span class="pill r" data-page-node-id="nwNugaBlZxD1YdqOfOk18G">不可用</span></div>
+          <div class="metric" data-page-node-id="YE6XsKtvLGv69FOUV7RFCW"><span class="l" data-page-node-id="rsAufsBx5JC2bqXSE7g7R9">碳粉</span><span class="bar" data-page-node-id="6ZEC6qFXrfH41FeRs8NaZO"><span class="out" style="width:3%" data-page-node-id="HLKTvBJY5SwXLoDQsz8iEt"></span></span><span class="v" data-page-node-id="o0e9KYwu9jUyJBqAk6cF3h">0%</span></div>
+          <div class="metric" data-page-node-id="72daUWpHZCx1fLQ69qCoUA"><span class="l" data-page-node-id="qN1naD0vM7ZQ6Amqid8Vek">纸张</span><span class="bar" data-page-node-id="1devMN4J1xhI76vCj4Ljiu"><span class="good" style="width:100%" data-page-node-id="hERD4DCCn4UTvTzJ60Gj3F"></span></span><span class="v" data-page-node-id="A5gz9znQ4NxqrbK3SBofC7">500/500 张</span></div>
+          <div class="metric" data-page-node-id="3LcRME66Ob5GkzndfygrZE"><span class="l" data-page-node-id="TvAh0Yt0Ut1lllUJCLIS3T">队列</span><span class="bar" data-page-node-id="4SyLXkObD4Hi5Bp16XDg7E"><span class="out" style="width:3%" data-page-node-id="nhGIhuzUeoM0CBIWLcTKGy"></span></span><span class="v" data-page-node-id="CyYdK2Cbwvh0q97tvhRc2G">已停止</span></div>
+          <div class="meta" data-page-node-id="TQ4U38SpxzJ9QJbpa4wkEH"><span data-page-node-id="pxmcEKx1MP8xzeEd40q6ei">距离 <b data-page-node-id="M6pwnBHS9qE3jMnvcBfreG">~20 m</b></span><span data-page-node-id="qASeeP6mDEEQkz4hVSPutZ">等待 <b data-page-node-id="Gi725jiByq8DetSTLhWGlv">—</b></span><span data-page-node-id="MwfCMyhzEKTQxthGHPmAZx">理科1号楼 · 1楼</span></div>
+        </div>
+        <div class="card" data-machine="图书馆 · 01号" data-short="01号" data-desc="约 110 米 · 空闲" data-status=ready data-dist="110" data-cat="north" onclick="pick(this)" data-page-node-id="a0JT6ET8kZ4QgKKktQrT0H">
+          <div class="head" data-page-node-id="G165EobGsDnNZXllBjfP0Y"><span class="name" data-page-node-id="0nymQz2sSQBng7D6qeh0q1">图书馆 · 01号</span><span class="pill g" data-page-node-id="sRJsMFdb1rOcOBPVmy5DKb">可用</span></div>
+          <div class="metric" data-page-node-id="5X40OvGPn53B89nETF2wWu"><span class="l" data-page-node-id="Io6KOX0PJkAV0YDUiXgUJr">碳粉</span><span class="bar" data-page-node-id="E1NG4djVYRaMsaa5L57N8w"><span class="good" style="width:92%" data-page-node-id="7nzO6OtP3Go8FyeZjdLbyr"></span></span><span class="v" data-page-node-id="UAaaKwL7SKf1Vbl1X7FCQy">92%</span></div>
+          <div class="metric" data-page-node-id="uoDqLCk4UvNvxx2eB7B3P8"><span class="l" data-page-node-id="4DqkWSQQfBo6N54tbVRUKB">纸张</span><span class="bar" data-page-node-id="w3dsYnokWagfbRUWlxkpNe"><span class="good" style="width:100%" data-page-node-id="tckzoJD23klGhbx7hQcDY1"></span></span><span class="v" data-page-node-id="m7SKvusPxQoIgIj46CZz6o">480/500 张</span></div>
+          <div class="metric" data-page-node-id="DvfYjHkQaDrRcFGUtVpLBf"><span class="l" data-page-node-id="LxErcIrS0yGnOpMJ9LsKx8">队列</span><span class="bar" data-page-node-id="j2Qr9oNdkkmrjqUHI1Z7be"><span class="good" style="width:10%" data-page-node-id="AcxjNbuvqGZmeXT5kYAa3G"></span></span><span class="v" data-page-node-id="XpRj6lXNWIwARssoR0JeXZ">空闲</span></div>
+          <div class="meta" data-page-node-id="qVIqjdyuGxji72Gmf2vpQz"><span data-page-node-id="lWUlXf5eB3pu4rwHhRWzJr">距离 <b data-page-node-id="VTnegwKF8d3EFpbwdTJvMh">~110 m</b></span><span data-page-node-id="6XSHH8O2SumMdmu460O0Jp">等待 <b data-page-node-id="8JaycoSvPDCl1rCZblwrEP">即可取件</b></span><span data-page-node-id="j4d9L5fh0RrJjMeQ5jDObg">图书馆 · 1楼</span></div>
+        </div>
+        <div class="card" data-machine="图书馆 · 02号" data-short="02号" data-desc="约 140 米 · 前方 1 单" data-status=ready data-dist="140" data-cat="north" onclick="pick(this)" data-page-node-id="2IDxNOdUMyLV9oBaDVIEXM">
+          <div class="head" data-page-node-id="42WK0ewCLi2mCKYgmrdBHG"><span class="name" data-page-node-id="2KJFjbJzUQbGpTq1a5jwW5">图书馆 · 02号</span><span class="pill g" data-page-node-id="OMVj5toZEadzKb7YtuoxIZ">可用</span></div>
+          <div class="metric" data-page-node-id="5VNISD74kSOqQczHKC95l7"><span class="l" data-page-node-id="OzpodtWXiA06WvINQxBzgI">碳粉</span><span class="bar" data-page-node-id="ZovKEbQgJPakDB94rFEHhg"><span class="good" style="width:68%" data-page-node-id="6zVBfjOIODCQpJbopgvxFS"></span></span><span class="v" data-page-node-id="2a98jzGOjqZIPwrJDPVAYv">68%</span></div>
+          <div class="metric" data-page-node-id="1KzFXioImEkKw1BNe1YQ3C"><span class="l" data-page-node-id="9wajvg88RDhS4msCaED1kF">纸张</span><span class="bar" data-page-node-id="5TRTXxSalOhUm0fZxQVL1x"><span class="good" style="width:100%" data-page-node-id="08wiNNnOFCEmcdc2mkZ7bD"></span></span><span class="v" data-page-node-id="B3ohMREqCKCuvIdNikl8AG">420/500 张</span></div>
+          <div class="metric" data-page-node-id="VgWD12o0bEjjtsLiN8mjH6"><span class="l" data-page-node-id="7KFK8Ft5ufnCRPJia6RCHA">队列</span><span class="bar" data-page-node-id="vwSOeRD5YvsVTtXp7c6CNU"><span class="good" style="width:25%" data-page-node-id="LeYeLVhiawT864py7DT0aI"></span></span><span class="v" data-page-node-id="YWmgyzCuIYzHPLYv4B4ZHB">前方 1 单</span></div>
+          <div class="meta" data-page-node-id="vk3xQ66jcZ5IjWBEzQOj1i"><span data-page-node-id="ZUHODYQWaMMrILBGOw0ink">距离 <b data-page-node-id="w9FMzHl4J19VEWq869zFHX">~140 m</b></span><span data-page-node-id="jDsxAf92AzEPeR5RofN0ZW">等待 <b data-page-node-id="zyqc8uUfgrcUHENZSMCezS">约 1 分钟</b></span><span data-page-node-id="hFGtlxXq72e78bfka1Of6S">图书馆 · 2楼</span></div>
+        </div>
+        <div class="card" data-machine="二食堂" data-short="二食堂" data-desc="约 210 米 · 前方 2 单" data-status=low data-dist="210" data-cat="south" onclick="pick(this)" data-page-node-id="jBPQbdmh5LVsxlQ43kdNoF">
+          <div class="head" data-page-node-id="3xZWLRdyirZqE6jetbKRur"><span class="name" data-page-node-id="Wa3ZdFaIsfgubNMETzBOYC">二食堂</span><span class="pill a" data-page-node-id="QE60t9D8S6iL76SJEFt59n">碳粉不足</span></div>
+          <div class="metric" data-page-node-id="i66j5bSKlWHE6cSe2nGq4Z"><span class="l" data-page-node-id="NekHFpCcrAIiw1zZatwyXK">碳粉</span><span class="bar" data-page-node-id="qQ4mSH00gDTCPcrZBteylh"><span class="low" style="width:22%" data-page-node-id="bq6zw2ObkEEekjnMGULilG"></span></span><span class="v" data-page-node-id="TqzBoSX1EBHeKykwr5ko4u">22%</span></div>
+          <div class="metric" data-page-node-id="tusdxz9QffmL8Jsg6bsEgY"><span class="l" data-page-node-id="A1RSHFugGC9qpewPkfnXI8">纸张</span><span class="bar" data-page-node-id="uMWT9RTKPI7ebZav1RyKkz"><span class="low" style="width:65%" data-page-node-id="2ZGBO3rzpLTX6rBQwMyKG4"></span></span><span class="v" data-page-node-id="wjIPt7zocN9fvWXuuJx1th">325/500 张</span></div>
+          <div class="metric" data-page-node-id="UEDcSAmE5YPvG08qiFCsn8"><span class="l" data-page-node-id="YEwST1FO2mHG8tkuTHJwD0">队列</span><span class="bar" data-page-node-id="RRuazocNchQHzjOS592lBL"><span class="good" style="width:40%" data-page-node-id="eSpnhuSyfNLJGhuHIYQdw9"></span></span><span class="v" data-page-node-id="iWJiuLCdotIAgrquJMS1iJ">前方 2 单</span></div>
+          <div class="meta" data-page-node-id="FrPP6ID9Dby7WLHudpTWDn"><span data-page-node-id="LtArcFtMUrNuJ2SCxtsQvP">距离 <b data-page-node-id="AbFETiKrHaWL98bq3RZr6Q">~210 m</b></span><span data-page-node-id="ytqraBuwDCjbDQEeDpjYzq">等待 <b data-page-node-id="oeBehyADlgR0GwPWRiK1dp">约 3 分钟</b></span><span data-page-node-id="5EJzgWssv6EMX8vQybXJkV">二食堂 · 1楼</span></div>
+        </div>
+        <div class="card" data-machine="成均2号宿舍楼" data-short="成均2号" data-desc="约 260 米 · 前方 4 单" data-status=low data-dist="260" data-cat="south" onclick="pick(this)" data-page-node-id="kN9YcXEZAPvDT46mro8Aki">
+          <div class="head" data-page-node-id="TVScEOg7Wyd9avcytogLcZ"><span class="name" data-page-node-id="OA6wwJ9ib2tBh8gDW6hHDF">成均2号宿舍楼</span><span class="pill a" data-page-node-id="alWNohmbnfooVet6YPI7rq">碳粉不足</span></div>
+          <div class="metric" data-page-node-id="r8eoSxJC3Q04so7uqA8Hdg"><span class="l" data-page-node-id="jAjFg65OEB2zA43h016Lmw">碳粉</span><span class="bar" data-page-node-id="m4wg3Gp8pnDVJFLuEhEtbN"><span class="low" style="width:18%" data-page-node-id="CBk8VYM19jySUBparIyYDL"></span></span><span class="v" data-page-node-id="2gPEHxqT6B0RUbmMc2eVz1">18%</span></div>
+          <div class="metric" data-page-node-id="TUttHIZNLWnaQRTBNXPUdD"><span class="l" data-page-node-id="K6V9cEztTzzSGBerj0WloP">纸张</span><span class="bar" data-page-node-id="qFWbpKOnpwIHrBIFnupkys"><span class="good" style="width:100%" data-page-node-id="2bNmt0d335YOJhMOPfCK9t"></span></span><span class="v" data-page-node-id="7OhfSY4uUhkq5TyNGNwSrA">500/500 张</span></div>
+          <div class="metric" data-page-node-id="pTgkD3pJDpXfPStS6s1zb6"><span class="l" data-page-node-id="fbVaP1TA6rzAOJ85q0JMAg">队列</span><span class="bar" data-page-node-id="de0psnqzginQuPuDqntyBd"><span class="low" style="width:55%" data-page-node-id="2lUgCJ122yTpTPeEuY8dgS"></span></span><span class="v" data-page-node-id="ACsUWTaE4d9sCBzARYydYc">前方 4 单</span></div>
+          <div class="meta" data-page-node-id="thcXbCu4rKAxotUJ4QB23r"><span data-page-node-id="rZeOPwP5AZ9zTrb62tDJ6b">距离 <b data-page-node-id="iEncryUSJL2OZXcWdnhciv">~260 m</b></span><span data-page-node-id="3BcZkkvpJFFDZljYXOSnM7">等待 <b data-page-node-id="uZiZiMddU6jYvznE42uQF4">约 4 分钟</b></span><span data-page-node-id="9ycH3mrNIHuk8dFmhvRCGk">成均2号宿舍楼 · 1楼</span></div>
+        </div>
+        <div class="card" data-machine="科学楼" data-short="科学楼" data-desc="约 320 米 · 前方 2 单" data-status=ready data-dist="320" data-cat="south" onclick="pick(this)" data-page-node-id="BvX4hhxx1UmhcVdEf6HznB">
+          <div class="head" data-page-node-id="oGb7swCRCk2cVVpy5rODef"><span class="name" data-page-node-id="c67VcJPsBSyIffEoneZ7aV">科学楼</span><span class="pill g" data-page-node-id="Bh1erpRYlS4gPjzD9G1ml2">可用</span></div>
+          <div class="metric" data-page-node-id="gWF7AFtPyWGEpkkBGO2j0s"><span class="l" data-page-node-id="DcXQMyskyXGRdUm0fkws2L">碳粉</span><span class="bar" data-page-node-id="dOgIgyJExGLiqPJ3mdhPue"><span class="good" style="width:76%" data-page-node-id="0XWSBndsS30nySt9RtY9DW"></span></span><span class="v" data-page-node-id="7oK9Ce1qE3dmSPQOpAGJwG">76%</span></div>
+          <div class="metric" data-page-node-id="XJhz304pZFqcktGscIr22Y"><span class="l" data-page-node-id="oGHSBcGoZu9BD6KQZODNN9">纸张</span><span class="bar" data-page-node-id="9RigVduOx5jKJ1tgBujoOa"><span class="good" style="width:80%" data-page-node-id="ul40a9x2nXMlJi5IbXgvwl"></span></span><span class="v" data-page-node-id="yq31TtgvCLSPJfX5WqDnfR">400/500 张</span></div>
+          <div class="metric" data-page-node-id="cPb5vAUPkoqc7wtKg8G7Pf"><span class="l" data-page-node-id="k0EDvHXsHb32gT2eHoAr9t">队列</span><span class="bar" data-page-node-id="Nzsxz3VA6VPT0Yv7Fva0GL"><span class="good" style="width:35%" data-page-node-id="nXPMXwZ2TKBmSDLl97XCDC"></span></span><span class="v" data-page-node-id="e0104NWd40Vk9UVPsFwgyM">前方 2 单</span></div>
+          <div class="meta" data-page-node-id="CKxF9pJZDC67cjKL42HT5E"><span data-page-node-id="ET0kVgvg6DFAMgFDoL6AN7">距离 <b data-page-node-id="dP3hSLD7UfNCIBOj0rNBFE">~320 m</b></span><span data-page-node-id="H9WbN0zLsUrffGUJRGvwxH">等待 <b data-page-node-id="vVfto3iFxsUQM21nGw3Tyu">约 2 分钟</b></span><span data-page-node-id="j3VYDOGSyo5apxChXOb7CX">科学楼 · 2楼</span></div>
+        </div>
+        <div class="card" data-machine="文科2号楼" data-short="文科2号楼" data-desc="约 360 米 · 空闲" data-status=ready data-dist="360" data-cat="north" onclick="pick(this)" data-page-node-id="Y1p6w4ZQ92RyCfyyJ1D1xk">
+          <div class="head" data-page-node-id="qDwiA7AF7PY1kXLaOqmXig"><span class="name" data-page-node-id="pARDFUrW1nWfAM0lVGRB9D">文科2号楼</span><span class="pill g" data-page-node-id="qDMe3z5a9SGapLDpOsQ2y0">可用</span></div>
+          <div class="metric" data-page-node-id="e5acV5EG59LwFDtrM9XiRh"><span class="l" data-page-node-id="jzhddT0Re9V2BI7AKx1NQx">碳粉</span><span class="bar" data-page-node-id="2Yj1k8ySjflnOB3Y9RGfn3"><span class="good" style="width:88%" data-page-node-id="sr3YrdlxoeiUetHHEyCQJ4"></span></span><span class="v" data-page-node-id="OYtteE8UBJnQBFqLuMLeL4">88%</span></div>
+          <div class="metric" data-page-node-id="dBEZPFMfESpJSctgnU3GYN"><span class="l" data-page-node-id="HwTfInZSa7zYRKZ7bT2uJj">纸张</span><span class="bar" data-page-node-id="RjqvxpSDcUGA7BtCbHsqj3"><span class="good" style="width:100%" data-page-node-id="TzwGIeYmWSLnVeZkax8suO"></span></span><span class="v" data-page-node-id="0flB4U0adA7BMhDjSyyDXE">500/500 张</span></div>
+          <div class="metric" data-page-node-id="gP2KPGUBJfP7KXJCywNvwQ"><span class="l" data-page-node-id="F1RppPYMaaPMqKO7eImmRK">队列</span><span class="bar" data-page-node-id="K6keiMFONt5eSIAB0wV7lk"><span class="good" style="width:10%" data-page-node-id="Fvmqm5G6zDnH8LI6bqdHcm"></span></span><span class="v" data-page-node-id="JEyJ0mG4a8Y2kguXjcdtrf">空闲</span></div>
+          <div class="meta" data-page-node-id="1t5FBzSGFV0k2c6vBh30e7"><span data-page-node-id="BC9VIVz6TuDbVwi4PwH06g">距离 <b data-page-node-id="7thLjPNnVxDw6RxqNSW3DW">~360 m</b></span><span data-page-node-id="FGE5WWRLMvlaP1fzFspmMm">等待 <b data-page-node-id="KWG1hUAnwVcALiz45nGkNz">即可取件</b></span><span data-page-node-id="YHBvUDtt7onz2xGFAzDHc8">文科2号楼 · 2楼</span></div>
+        </div>
+        <div class="card" data-machine="致远楼" data-short="致远楼" data-desc="约 380 米 · 空闲" data-status=ready data-dist="380" data-cat="south" onclick="pick(this)" data-page-node-id="HkPcpjdyCj2PcGGR9dXnWU">
+          <div class="head" data-page-node-id="zB2yXt0SJ4082f1GhFCCGc"><span class="name" data-page-node-id="QqaWjOXsdLIjtyY0qnMeQe">致远楼</span><span class="pill g" data-page-node-id="n0XHiflPUI38kRrxfb3ymU">可用</span></div>
+          <div class="metric" data-page-node-id="BdpigrHAduIE1G24hCC6XA"><span class="l" data-page-node-id="mmaY841mGlLRuG44fQFvZW">碳粉</span><span class="bar" data-page-node-id="7XYFHvpmY2wRmpnIjfi5lb"><span class="good" style="width:85%" data-page-node-id="1DTliAIJfIhmvDwfOKiHVN"></span></span><span class="v" data-page-node-id="Wi24iE9AViY0GdmShAj2yR">85%</span></div>
+          <div class="metric" data-page-node-id="qSRrv2JPgktOBSGjYucyFH"><span class="l" data-page-node-id="6MkX8mnNXqg6kbVCigQTVJ">纸张</span><span class="bar" data-page-node-id="AVlGNojb8P8zGnzN7GmyJP"><span class="good" style="width:100%" data-page-node-id="fkSxkmgcy7ZMFHBCG3GUXb"></span></span><span class="v" data-page-node-id="7ANsmplo8SnNH1D4LMExdY">500/500 张</span></div>
+          <div class="metric" data-page-node-id="POOkjyDXCPEf3b6PDtuasG"><span class="l" data-page-node-id="elQKlk6AjSgaop4yzmc1Gn">队列</span><span class="bar" data-page-node-id="T6d0ZAlHAHpbAvXKKQHNpr"><span class="good" style="width:15%" data-page-node-id="5m2M6PHsAyrOXIUmgjJTIO"></span></span><span class="v" data-page-node-id="5VeBONbvJHEonFqJy5RYxb">空闲</span></div>
+          <div class="meta" data-page-node-id="FreIqw08BooE1uRGJpJN9O"><span data-page-node-id="dHMcqARPXOtGiIjbfAubbR">距离 <b data-page-node-id="GCrP0xGK62GGtFFr7QDi2c">~380 m</b></span><span data-page-node-id="94P1A7RFyeb3b5jRew6u6S">等待 <b data-page-node-id="pQVnlsVi0WcweXLieluwO5">即可取件</b></span><span data-page-node-id="HI4nDqWYifticYAdrbs5Ba">致远楼 · 2楼</span></div>
+        </div>
+        <div class="card" data-machine="行政楼" data-short="行政楼" data-desc="约 520 米 · 不可用" data-status=down data-dist="520" data-cat="north" onclick="pick(this)" data-page-node-id="GSbiVcXOWjxrUVvDeJ9B21">
+          <div class="head" data-page-node-id="zgmnhpPeIVkTRiXlJMcBtX"><span class="name" data-page-node-id="DLo5j5GIgMMIrVuWoObSBh">行政楼</span><span class="pill r" data-page-node-id="mQz0p7iMvIvB3KWNGeUpKp">不可用</span></div>
+          <div class="metric" data-page-node-id="w4hkpUlClqRpt7JdgNWozT"><span class="l" data-page-node-id="QX6tEbAjJqHt3eO95I2mWc">碳粉</span><span class="bar" data-page-node-id="dUKBOMdSZPcMHj9LAgtTu7"><span class="out" style="width:3%" data-page-node-id="7wW852cEfR7lbYsmoC9rVn"></span></span><span class="v" data-page-node-id="7TAATVDiahZpjAdbV0bstg">0%</span></div>
+          <div class="metric" data-page-node-id="ivKBeWJCM0FlZ8fbOFgLr4"><span class="l" data-page-node-id="yx2EBdO0xRAPFIjA9MHi6O">纸张</span><span class="bar" data-page-node-id="GbadUDLeNqbgVtcCoT95CJ"><span class="out" style="width:100%" data-page-node-id="5JIKJ6RPYeZho5Zht90Tjg"></span></span><span class="v" data-page-node-id="2Xejyy9UtWXLbhkEDq8UvB">250/500 张</span></div>
+          <div class="metric" data-page-node-id="eLuNJKWGEFHlQhEupEzHre"><span class="l" data-page-node-id="zHuZ0nXyfxT6hCJwXmSmRv">队列</span><span class="bar" data-page-node-id="ogKWKfjCLgP8b9fWW95a3s"><span class="out" style="width:3%" data-page-node-id="aiabqGk7knbalm2SijNjRr"></span></span><span class="v" data-page-node-id="JyBRl57j5ywF8FhhJ4rCpQ">已停止</span></div>
+          <div class="meta" data-page-node-id="rT2w1k1raFOqFzECjC35xN"><span data-page-node-id="BzjZ3kue63yZpEW2CYZwa5">距离 <b data-page-node-id="YBgpzp7aWjMeyRKHAkcFI3">~520 m</b></span><span data-page-node-id="hFs0QKKhvZJe6v2ryCle3B">等待 <b data-page-node-id="wDFpqfwyaIZ9qIWV639Hx3">—</b></span><span data-page-node-id="qIqMrArknMeThCGlAX1A7v">行政楼 · 3楼</span></div>
+        </div>
+        <div class="card" data-machine="工体馆" data-short="工体馆" data-desc="约 600 米 · 空闲" data-status=ready data-dist="600" data-cat="north" onclick="pick(this)" data-page-node-id="YwfLFT1wGGsxulHPOCxXwI">
+          <div class="head" data-page-node-id="jN9kvG3fMba5brAxTShV7J"><span class="name" data-page-node-id="GAzFY4CBAUTETF8tjqkwJd">工体馆</span><span class="pill g" data-page-node-id="BxdTvax75VjYhNS6SfIb2v">可用</span></div>
+          <div class="metric" data-page-node-id="ptO9RENKwWySJVjlw5B1vi"><span class="l" data-page-node-id="Sp6Uj1mLsBpTnB2G8alPCa">碳粉</span><span class="bar" data-page-node-id="uy0SaCTqk7CIGu0rsv9Ltt"><span class="good" style="width:81%" data-page-node-id="OpT1zOuLZKBbblsgeVquxG"></span></span><span class="v" data-page-node-id="CAL4ivOu93ncfkt8WzG658">81%</span></div>
+          <div class="metric" data-page-node-id="ug5ZUXGwRiM1lGsw1R0zJf"><span class="l" data-page-node-id="4c7PscwNqR2HETTDDII0Ym">纸张</span><span class="bar" data-page-node-id="0ncsrD6wveCRGAVjD9197h"><span class="good" style="width:90%" data-page-node-id="QwcQmAT8h7WNIBGbK3GEpe"></span></span><span class="v" data-page-node-id="mmCzbEhbWVnQmL25BwOoKL">450/500 张</span></div>
+          <div class="metric" data-page-node-id="bcF4Gx6y1NTiqti7RwBNIL"><span class="l" data-page-node-id="HYV3LAepj3Bdp2PU0PhvEi">队列</span><span class="bar" data-page-node-id="F8HTeYn8HVyIfXelXDyGxT"><span class="good" style="width:15%" data-page-node-id="0YJGBItGjrfWfsTOcx7Kfi"></span></span><span class="v" data-page-node-id="5ymDhojnIM8MwbgS2GeIxi">空闲</span></div>
+          <div class="meta" data-page-node-id="3DoxHLPbYg7Oe16Nn99KcS"><span data-page-node-id="pzllUYl8VQHj4E6HDv2Ej5">距离 <b data-page-node-id="gcZezAPiBYydr4iLWJy6jo">~600 m</b></span><span data-page-node-id="tMY8mFOwDwuoAgypDuYgpY">等待 <b data-page-node-id="JwTElNrCiz7nqYvoFDE1pw">即可取件</b></span><span data-page-node-id="NllkuRWxrftACDk2TAQH60">工体馆 · 1楼</span></div>
+        </div>
+        <div class="card" data-machine="教学7号楼" data-short="教学7号楼" data-desc="约 720 米 · 前方 3 单" data-status=ready data-dist="720" data-cat="south" onclick="pick(this)" data-page-node-id="WEyFgvggujspms62FTnlT7">
+          <div class="head" data-page-node-id="5sIAdORcMvVmGTZxe5pT0x"><span class="name" data-page-node-id="BEniRUvZ8fr6up8UHzKO50">教学7号楼</span><span class="pill g" data-page-node-id="0AJ1zUrVeGkgijcWqKyp3G">可用</span></div>
+          <div class="metric" data-page-node-id="pOcbCFMJn8o9K0Q92HUcIN"><span class="l" data-page-node-id="Ji3o7ryjTs2Lqv4NJFFxeY">碳粉</span><span class="bar" data-page-node-id="jcbYX3BywNqVeJ9aoWx6uV"><span class="good" style="width:74%" data-page-node-id="3jeMs2swo1l9ftho0TvNbi"></span></span><span class="v" data-page-node-id="wBVVvLnwzq7Ktj6Ul7N4Q3">74%</span></div>
+          <div class="metric" data-page-node-id="cq1NZBcvReljnxvni6XadB"><span class="l" data-page-node-id="cU9SN2keAiP8w4xFdFov8v">纸张</span><span class="bar" data-page-node-id="kySE6seHHRZrbbJiAYlkbe"><span class="good" style="width:72%" data-page-node-id="6VnzQ5ijrGFTrXspDTl7wr"></span></span><span class="v" data-page-node-id="Asf76BcqvYYCGsKfQYY51J">360/500 张</span></div>
+          <div class="metric" data-page-node-id="QxmfO2HWEX2nmne5l7cHeG"><span class="l" data-page-node-id="6qHPM97dKJxvyW0cgaj7eE">队列</span><span class="bar" data-page-node-id="2YHaaIGjeAjZEfeskQpQCi"><span class="good" style="width:45%" data-page-node-id="l81lwQvREADGXmNPjmQY8Y"></span></span><span class="v" data-page-node-id="99hZidUdKLgP6zdWcn9ScD">前方 3 单</span></div>
+          <div class="meta" data-page-node-id="Zi7POCl6TV7iQDY1Hn6KJ8"><span data-page-node-id="3ztELUschAmtLluTG9cLyZ">距离 <b data-page-node-id="yLCi0X0QXgEnsO2uQrnWaH">~720 m</b></span><span data-page-node-id="Du6AsZHBLKcjKrPEie5F7n">等待 <b data-page-node-id="qLN5BLVhyU42vJvWOXaiQK">约 3 分钟</b></span><span data-page-node-id="9NFTBAL2hOsJry5FlSC52N">教学7号楼 · 1楼</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Confirm -->
+    <section class="pg" id="pg-confirm" data-page-node-id="RIaziH2DayB4BaqEIWGPtW">
+      <div class="content" data-page-node-id="MFYVKzfh3XmTDrAD6tQPut">
+        <h2 data-page-node-id="YUJMC1CKOWwv2A67jZqvxN">确认打印</h2>
+        <p class="sub" data-page-node-id="EyIoLKO1us3tEBQbjGBKWS">assignment.pdf · 6 页 · 黑白</p>
+        <div id="confirmBroken" data-page-node-id="IKM0MYcDkldBdnI0a05cSv">
+        <div class="alert" data-page-node-id="A5VYTGDRsE1VDF86VKS2Py">
+          <b data-page-node-id="dbedlmgWI8P4s2G8A23AGS"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" data-page-node-id="OCa9MIKJ0MKJ7YgoD4jcyv"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5" data-page-node-id="4tPLQMZnFmWpKuGX3MQO0Z"/><path d="M8 4.5v4.2M8 11.2v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" data-page-node-id="ZhFYVmbukcQBMIzLqL4Ysh"/></svg><span id="curDevice" data-page-node-id="V07YnLJVJQgDAAE5CVi51K">理科1号楼</span> <span id="curStateText" data-page-node-id="2EaQvMH8fGZGAFpYgc3Xq6">暂时无法打印</span></b>
+          <p id="curDetail" data-page-node-id="41nR2rfE1Op5f5KVHD0IhD">PRN-N-01 · 碳粉耗尽、卡纸、打印队列停滞。为避免任务失败和重复扣费，该设备已被停用。</p>
+          <button class="btn report" onclick="openModal('report')" data-page-node-id="EWndZLnPi4eKJyA20TKULo">报修这台设备</button>
+        </div>
+        <div class="nearby" data-page-node-id="OKF3wvYKWQ8pLCwHxWZErQ">
+          <div class="lbl" data-page-node-id="D0Y5ytmQ4HulWY8Q61Samz">附近可用设备 · 按距离由近到远</div>
+          <div class="near-list" id="nearList" data-page-node-id="DB4JAgo49PggCHGoroHHjN"></div>
+        </div>
+        </div>
+        <div id="confirmReady" style="display:none" data-page-node-id="V4vBZ0spfXyB6bC3ldbP1D">
+          <div class="ready-card" data-page-node-id="wfDfJMK1aHxPEuhAxG7hC9">
+            <div class="ready-head" data-page-node-id="WtZM4RGG50AVE5yq2kErZA"><span class="dot" data-page-node-id="LLaCJqv6Tpga2i59LeyKBF"></span><b id="readyName" data-page-node-id="suJqdEYTY0VpfgrFXW5yds">图书馆 · 01号</b><span class="pill g" data-page-node-id="IfpB7Gg0NJfpyynuAMjxU2">可用</span></div>
+            <p data-page-node-id="VDqFPVkclQ9D7Y9AED4AFy">设备状态良好 · 碳粉充足 · 已装纸 · 空闲，可立即打印。</p>
+            <button class="btn pri" onclick="startPrint()" data-page-node-id="FOlmTxH3WILzBGCmi5YLWF">上传文件并打印 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Job -->
+    <section class="pg" id="pg-job" data-page-node-id="8qWvCQt0eDuNtnC0pvEIGq">
+      <div class="content" data-page-node-id="mU9FWMrMsA6hqtgHjcy7SY">
+        <h2 data-page-node-id="Q94FKKLPs0wWWGU5zivsC1">我的打印任务</h2>
+        <p class="sub" id="jobSub" data-page-node-id="GC0TszCepg4XYzGJ3bqFqv">assignment.pdf · 理科1号楼</p>
+        <div class="jobnote" id="jobNote" data-page-node-id="TCwp3haKwJyBPWsNDeWl3R">已确认可用设备 · 排队第 1 位</div>
+        <div class="step done" data-page-node-id="5oDzb7GF8hvrJa2QUOgvdC"><div class="num" data-page-node-id="fPy7HRM7gcBBdCv9fMD7Uz">1</div><div data-page-node-id="5PRBAfyjUPAY7DCEDst4Ig"><div class="st" data-page-node-id="JDU8BS0jtcoWuhUO2oJCkv">已受理</div><div class="sd" data-page-node-id="vAcmXM6mY7aOfgsUGOIZnL">任务已接收并排队</div></div></div>
+        <div class="step done active" data-page-node-id="kZGKgLCALCTfDsHPB9RQDr"><div class="num" data-page-node-id="4hHWsUHp8wfKDKRACr6ZaL">2</div><div data-page-node-id="xEECpGBwdFholhyHnM5Lj1"><div class="st" data-page-node-id="ShnCHyAnsDC1xf8IHdBUE6">打印中</div><div class="sd" id="printPage" data-page-node-id="HnpHcrOLKZS2sAnRv9svLy">第 4 页 / 共 6 页</div></div></div>
+        <div class="step pending" data-page-node-id="5Cpa0ev8Yfj4WXRtQjl7MP"><div class="num" data-page-node-id="ErUXluljBWKdJxhAXX2ZGa">3</div><div data-page-node-id="xXtmzMkSYzs0NIzXpMHCbk"><div class="st" data-page-node-id="lFtKCBFC56n5Fdxq2AiIzC">可取件</div><div class="sd" data-page-node-id="Wz5Iy0UrUqg99aelBrLuCN">完成后会通知你</div></div></div>
+        <div class="prog" data-page-node-id="I1NAvTNhJTdz7wGfsZX5rS">
+          <div class="prow" data-page-node-id="WIbEydHd3Iwy43vBu61Was"><span data-page-node-id="4TU985qiJKhmAmD3G0dq1z">预计等待</span><span id="waitText" data-page-node-id="ACkQkvTX7GGmiUubvGHSOh">约 1 分钟</span></div>
+          <div class="track" data-page-node-id="DGlSLYAkB7CoK6NofeYS7F"><span id="progressFill" data-page-node-id="ohTxbGLODB5jS5nGCvm4LD"></span></div>
+          <div class="under" data-page-node-id="3JcjT3uUMvn75g0BgGhKCv"><button class="link" onclick="openModal('cancel')" data-page-node-id="A7nNP6xt9iRnB1kFEDSLTz">取消任务 / 退款</button></div>
+          <div class="cancel-note" id="cancelNote" data-page-node-id="icdtHkhzl8bErgrk7t4EXB">任务已取消 · 退款已发起至原支付方式。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Repair ticket -->
+    <section class="pg" id="pg-ticket" data-page-node-id="yH2dAnn2JaH25g61o1THKI">
+      <div class="content" data-page-node-id="6gI089J4wH7v4b8QXqvKhp">
+        <h2 data-page-node-id="TyxG2XfWbJv0mGzcocAXnJ">报修工单</h2>
+        <p class="sub" id="ticketSub" data-page-node-id="m3mZBBifvOCSkxPTAPOgfZ">工单 #RP-2048 · 理科1号楼</p>
+        <div class="ticket-card" data-page-node-id="537fejpthHiFZaXDhy0h3L">
+          <div class="ticket-head" data-page-node-id="XDLjSm2jNUPDkUcSCy0Gwk"><span class="pill a" id="ticketBadge" data-page-node-id="My1bj0lowCMdgmZpjf7X8l">维修中</span><b id="ticketTitle" data-page-node-id="xUgL61zs3yN788BR2TuCoK">碳粉耗尽、卡纸、队列停滞</b></div>
+          <div class="step done" data-page-node-id="3qGzUkwiBkpuM1wnCKjAJR"><div class="num" data-page-node-id="87RWmyDTPoWgDPSbHpBCCR">1</div><div data-page-node-id="KvZLXDkg1B7rtPPgmZtNAy"><div class="st" data-page-node-id="FWpzpakVLsY7kD87pjdw8Z">已受理</div><div class="sd" data-page-node-id="6oEMeSBXJr0e2x6G9aoFaa">系统已记录报修，工单已创建</div></div></div>
+          <div class="step done" data-page-node-id="3MZ48Ae8MWCu390GKxowVU"><div class="num" data-page-node-id="GEb61us1WlORhbCXD4om0R">2</div><div data-page-node-id="NJdQYFHpYjngPJD2g0XOrH"><div class="st" data-page-node-id="CFHZkHr4iDm92gSEsWso2B">已派单</div><div class="sd" data-page-node-id="x2qwg5iEND1pSWEDx91bAS">运维人员已接单，正在前往处理</div></div></div>
+          <div class="step active" id="tk3" data-page-node-id="XzCwXGUkoGH1bra7lDP8Rx"><div class="num" data-page-node-id="TlChYRh41PuMOFtFUmD33A">3</div><div data-page-node-id="Y20Myxo8lc949e2HazPPSr"><div class="st" data-page-node-id="4jIQV1i283apCaUeGinZMc">已完成</div><div class="sd" id="tk3d" data-page-node-id="pGTBK7yhUUuFfoywfFCpq3">预计 15 分钟内处理完成</div></div></div>
+        </div>
+        <div class="ticket-note" data-page-node-id="NGlMUuDSiYkmKtxDRoz2Cl">维修完成后，该设备会恢复可用，设备列表中的状态也会同步更新。</div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="dock hide" id="dock" data-page-node-id="rMZDbOivmh6niYsTSFCAhP">
+    <button class="btn pri" id="dockBtn" onclick="dockAction()" data-page-node-id="4DjQyBBv08ylcGkf6ouj7C">打印文档 &rarr;</button>
+  </div>
+
+  <nav class="tabbar hide" id="tabbar" data-page-node-id="tRMVAwTMa3PmOmHk2EHqec">
+    <button class="tab on" data-to="printers" onclick="go('printers')" data-page-node-id="M1Bq5QyGVE0SoPz76skvMd"><svg viewBox="0 0 24 24" data-page-node-id="XnsoKoxrfDBMPH2bPp8byf"><path d="M4 7h16v10H4zM8 17v3h8v-3M8 11h8" data-page-node-id="aqL4BaBVDF6XP51JNqp5Gz"/></svg>设备</button>
+    <button class="tab" data-to="confirm" onclick="go('confirm')" data-page-node-id="jU4rDDylS1mtFFa6QVAlpy"><svg viewBox="0 0 24 24" data-page-node-id="M9f7W0gYiwBA0LrOdjuD6u"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 13h7M9 17h5" data-page-node-id="eFwvugUH1IjLTHfehPVdGw"/></svg>打印</button>
+    <button class="tab" data-to="job" onclick="go('job')" data-page-node-id="UK8KBuIsAyotJr2BGRYHZ2"><svg viewBox="0 0 24 24" data-page-node-id="EHzz38Hp1MH866OrlwnFEZ"><circle cx="12" cy="12" r="9" data-page-node-id="7ovMzlEGgLDjccDew7nPFz"/><path d="M12 7v5l3 2" data-page-node-id="QsAgvWEgx8na5Cdlqsa8Cm"/></svg>任务</button>
+      </nav>
+
+  <div class="toast" id="toast" data-page-node-id="ZnYghKSWF9OP8U6wRsytkS"></div>
+  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()" data-page-node-id="RBzxcUDWyWvIXhLoKzqIaa"><div class="dlg" id="dlg" data-page-node-id="EzEMz9a8SkLuWi8GxTAYHG"></div></div>
+</div>
+
+<script>
+  var timer;
+  var jobTimer=null, jobProgress=0, jobState='none', ticketTimer;
+  function toast(msg){
+    var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(timer); timer=setTimeout(function(){t.classList.remove('show');},3000);
+  }
+  var topCfg={
+    printers:{label:'返回封面', act:function(){go('cover');}},
+    confirm:{label:'返回设备列表', act:function(){go('printers');}},
+    job:{label:'返回确认页', act:function(){go('confirm');}},
+    ticket:{label:'返回确认页', act:function(){go('confirm');}}
+  };
+  function topBack(){var c=topCfg[currentPage]; if(c) c.act();}
+  function updateHereTag(){
+    var cards=document.querySelectorAll('#pg-printers .card');
+    for(var i=0;i<cards.length;i++){var h=cards[i].querySelector('.here');if(h)h.parentNode.removeChild(h);}
+    var t=activeDevice||cards[0]; if(!t) return;
+    var n=t.querySelector('.name'); if(!n) return;
+    var s=document.createElement('span'); s.className='here';
+    s.textContent=activeDevice?'上次使用':'面前这台'; n.appendChild(s);
+  }
+  function reprint(){
+    go('printers');
+    var target=activeDevice;
+    if(!target) return;
+    var allChip=document.querySelector('#deviceHead .filter-all .chip');
+    if(allChip) filterMachines('all', allChip);
+    var cards=document.querySelectorAll('#pg-printers .card');
+    for(var i=0;i<cards.length;i++) cards[i].classList.remove('sel');
+    if(target.parentNode) target.classList.add('sel');
+    selectedDevice=target;
+    var vp=document.getElementById('viewport');
+    var vr=vp.getBoundingClientRect(), tr=target.getBoundingClientRect();
+    vp.scrollTop += (tr.top+tr.height/2)-(vr.top+vr.height/2);
+    toast('已选中 '+target.dataset.machine+'\n重新打印');
+  }
+  var dockCfg={
+    printers:{label:'打印文档 &rarr;', act:function(){go('confirm');}},
+    job:{label:'再打印一份 &rarr;', act:function(){reprint();}}
+  };
+  function dockAction(){var c=dockCfg[currentPage]; if(c) c.act();}
+  var currentPage='cover';
+
+  var selectedDevice=null;
+  var activeDevice=null;
+  function nearestReady(exclude){
+    var cards=Array.prototype.slice.call(document.querySelectorAll('#pg-printers .card'));
+    cards.sort(function(a,b){return (parseFloat(a.dataset.dist)||9999)-(parseFloat(b.dataset.dist)||9999);});
+    for(var i=0;i<cards.length;i++){
+      if(cards[i].dataset.status==='ready' && cards[i].dataset.machine!==exclude) return cards[i];
+    }
+    return null;
+  }
+  function renderNearList(cur){
+    var box=document.getElementById('nearList');
+    if(!box) return;
+    var cards=Array.prototype.slice.call(document.querySelectorAll('#pg-printers .card'));
+    cards=cards.filter(function(c){return c.dataset.status==='ready' && c.dataset.machine!==cur.dataset.machine;});
+    cards.sort(function(a,b){return (parseFloat(a.dataset.dist)||9999)-(parseFloat(b.dataset.dist)||9999);});
+    box.innerHTML='';
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i];
+      var it=document.createElement('button');
+      it.className='near-item';
+      it.innerHTML='<span class="ni-info">'+(i===0?'<span class="nearest">最近</span>':'')+'<span class="ni-top">'+c.dataset.machine+'</span><span class="ni-meta">'+c.dataset.desc+'</span></span><span class="ni-btn">切换 →</span>';
+      it.onclick=(function(dev){return function(){ switchToDevice(dev); };})(c);
+      box.appendChild(it);
+    }
+  }
+  function renderJob(){
+    // 清理历史遗留：旧版本误把标题 .st 写成 .step，导致竖排；这里先归一化
+    var stale=document.querySelectorAll('#pg-job .step');
+    for(var b=stale.length-1;b>=0;b--){ if(!stale[b].querySelector('.num')) stale[b].className='st'; }
+    var steps=document.querySelectorAll('#pg-job .step');
+    var s1=steps[0],s2=steps[1],s3=steps[2];
+    var st1=s1.querySelector('.st'),sd1=s1.querySelector('.sd');
+    var st2=s2.querySelector('.st'),sd2=document.getElementById('printPage');
+    var st3=s3.querySelector('.st'),sd3=s3.querySelector('.sd');
+    var note=document.getElementById('jobNote');
+    var prog=document.querySelector('#pg-job .prog');
+    var under=document.querySelector('#pg-job .under');
+    var cancelBtn=under?under.querySelector('.link'):null;
+    var cn=document.getElementById('cancelNote');
+    var fill=document.getElementById('progressFill'),wait=document.getElementById('waitText');
+    s1.className='step pending'; s2.className='step pending'; s3.className='step pending';
+    note.className='jobnote'; cn.classList.remove('show');
+    prog.style.display=''; under.style.display='';
+    if(cancelBtn){ cancelBtn.disabled=false; cancelBtn.textContent='取消任务 / 退款'; }
+    if(jobState==='rejected'){
+      note.textContent='设备异常 · 任务未被受理'; note.classList.add('rejected');
+      s1.className='step rejected'; st1.textContent='任务未被受理'; sd1.textContent='当前设备无法打印 · 任务未提交';
+      st2.textContent='打印中'; sd2.textContent='—'; st3.textContent='可取件'; sd3.textContent='—';
+      prog.style.display='none';
+    }else if(jobState==='none'){
+      note.textContent='暂无进行中的打印任务';
+      st1.textContent='等待提交'; sd1.textContent='上传文件后开始打印';
+      st2.textContent='打印中'; sd2.textContent='—'; st3.textContent='可取件'; sd3.textContent='—';
+      prog.style.display='none';
+    }else if(jobState==='printing'){
+      s1.className='step done'; st1.textContent='已受理'; sd1.textContent='任务已接收并排队';
+      s2.className='step done active'; st2.textContent='打印中';
+      s3.className='step pending'; st3.textContent='可取件'; sd3.textContent='完成后会通知你';
+      note.textContent='已确认可用设备 · 排队第 1 位';
+      renderJobProgress();
+    }else if(jobState==='ready'){
+      s1.className='step done'; st1.textContent='已受理'; sd1.textContent='任务已接收并排队';
+      s2.className='step done'; st2.textContent='打印完成'; sd2.textContent='共 6 页 · 已全部打印';
+      s3.className='step done'; st3.textContent='可取件'; sd3.textContent='打印完成 · 请前往设备取件';
+      note.textContent='打印完成 · 请取件';
+      fill.style.width='100%'; wait.textContent='0 秒';
+      if(cancelBtn){ cancelBtn.disabled=true; cancelBtn.textContent='已完成 · 不可取消'; }
+    }else if(jobState==='cancelled'){
+      note.textContent='任务已取消 · 退款已发起'; note.classList.add('rejected');
+      s1.className='step done'; st1.textContent='已受理'; sd1.textContent='任务曾已接收';
+      s2.className='step rejected'; st2.textContent='已取消'; sd2.textContent='打印已停止';
+      s3.className='step pending'; st3.textContent='可取件'; sd3.textContent='—';
+      fill.style.width='0%'; wait.textContent='—';
+      if(cancelBtn){ cancelBtn.disabled=true; cancelBtn.textContent='任务已取消'; }
+      cn.classList.add('show');
+    }
+  }
+  function renderConfirm(){
+    var cur=selectedDevice||document.querySelector('#pg-printers .card');
+    if(!cur) return;
+    var status=cur.dataset.status||'ready';
+    var broken=(status!=='ready');
+    document.getElementById('confirmBroken').style.display = broken?'':'none';
+    document.getElementById('confirmReady').style.display = broken?'none':'';
+    if(broken){
+      var low=(status==='low');
+      var alertEl=document.querySelector('#confirmBroken .alert');
+      if(alertEl) alertEl.classList.toggle('low', low);
+      document.getElementById('curDevice').textContent=cur.dataset.machine;
+      document.getElementById('curStateText').textContent = low ? '碳粉不足' : '暂时无法打印';
+      document.getElementById('curDetail').textContent = low
+        ? '碳粉余量偏低，打印质量可能受影响。建议先补充碳粉，或切换到其他可用设备。'
+        : 'PRN-N-01 · 碳粉耗尽、卡纸、打印队列停滞。为避免任务失败和重复扣费，该设备已被停用。';
+      renderNearList(cur);
+    }else{
+      document.getElementById('readyName').textContent=cur.dataset.machine;
+    }
+  }
+  function refreshDevices(){
+    var sub=document.querySelector('#deviceHead .sub.refreshed span');
+    if(sub) sub.textContent='刷新中…';
+    var allChip=document.querySelector('#deviceHead .filter-all .chip');
+    if(allChip) filterMachines('all', allChip);
+    toast('设备状态已刷新\n刚刚更新');
+    setTimeout(function(){ if(sub) sub.textContent='刚刚刷新'; }, 650);
+  }
+  function uploadPrint(){
+    // Every time the cover action is used, start from the broken printer in front of the user
+    var broken=document.querySelector('#pg-printers .card[data-broken="1"]');
+    selectedDevice=broken||document.querySelector('#pg-printers .card');
+    go('confirm');
+  }
+  function go(id){
+    // 切换页面时强制收起上一页的 toast 与弹窗；不切换时 toast 仍按自身 3s 时长消失
+    clearTimeout(timer);
+    document.getElementById('toast').classList.remove('show');
+    document.getElementById('modal').classList.remove('show');
+    currentPage=id;
+    var pages=document.querySelectorAll('.pg');
+    for(var i=0;i<pages.length;i++) pages[i].classList.remove('active');
+    document.getElementById('pg-'+id).classList.add('active');
+    document.getElementById('tabbar').classList.toggle('hide', id==='cover'||id==='ticket');
+    var topbar=document.getElementById('topbar');
+    topbar.classList.toggle('hide', !topCfg[id]);
+    if(topCfg[id]) document.getElementById('tbLabel').textContent=topCfg[id].label;
+    document.getElementById('deviceHead').classList.toggle('hide', id!=='printers');
+    if(id==='printers') updateHereTag();
+
+    var dock=document.getElementById('dock');
+    dock.classList.toggle('hide', !dockCfg[id]);
+    if(dockCfg[id]) document.getElementById('dockBtn').innerHTML=dockCfg[id].label;
+    var tabs=document.querySelectorAll('.tab');
+    for(var j=0;j<tabs.length;j++) tabs[j].classList.toggle('on', tabs[j].dataset.to===id);
+    if(id==='confirm') renderConfirm();
+    if(id==='job'){
+      if(jobState==='none'||jobState==='rejected'){
+        var d=selectedDevice||activeDevice;
+        jobState=(d && d.dataset.status!=='ready')?'rejected':'none';
+      }
+      renderJob();
+    }
+    document.getElementById('viewport').scrollTop=0;
+  }
+  function filterMachines(kind, btn){
+    var chips=document.querySelectorAll('#deviceHead .chip');
+    for(var i=0;i<chips.length;i++) chips[i].classList.remove('on');
+    btn.classList.add('on');
+    var wrap=document.querySelector('#pg-printers .content');
+    var cards=Array.prototype.slice.call(document.querySelectorAll('#pg-printers .card'));
+    // 无论点哪个分类，显示顺序始终是默认顺序：由近到远
+    cards.sort(function(a,b){return (parseFloat(a.dataset.dist)||9999)-(parseFloat(b.dataset.dist)||9999);});
+    var shown=0;
+    for(var j=0;j<cards.length;j++){
+      var ok = (kind==='all'||kind==='near') ||
+               (kind==='ready' && cards[j].dataset.status==='ready') ||
+               (kind==='issues' && cards[j].dataset.status!=='ready') ||
+               (kind==='north' && cards[j].dataset.cat==='north') ||
+               (kind==='south' && cards[j].dataset.cat==='south');
+      cards[j].style.display = ok?'':'none';
+      if(ok){ shown++; wrap.appendChild(cards[j]); }
+    }
+    /* live count hidden with the removed status line */
+    document.getElementById('viewport').scrollTop=0;
+  }
+  function pick(el){
+    var cards=document.querySelectorAll('#pg-printers .card');
+    for(var i=0;i<cards.length;i++) cards[i].classList.remove('sel');
+    el.classList.add('sel');
+    selectedDevice=el;
+    toast('已选择 '+el.dataset.machine);
+  }
+  function switchToDevice(d){
+    if(!d) return;
+    selectedDevice=d;
+    go('confirm');
+    toast('已切换至 '+d.dataset.short+'\n请确认后再打印');
+  }
+  function beginJob(d, note, msg){
+    activeDevice=d; selectedDevice=d; jobState='printing';
+    jobProgress=0;
+    document.getElementById('jobSub').textContent='assignment.pdf · '+d.dataset.machine;
+    go('job');
+    renderJobProgress();
+    startJobTimer();
+    toast(msg);
+  }
+  function stopJobTimer(){ if(jobTimer){clearInterval(jobTimer); jobTimer=null;} }
+  function renderJobProgress(){
+    var fill=document.getElementById('progressFill');
+    var wait=document.getElementById('waitText');
+    var page=document.getElementById('printPage');
+    var pct=Math.max(0,Math.min(100,jobProgress));
+    if(fill) fill.style.width=pct+'%';
+    if(page) page.textContent='第 '+Math.min(6,Math.max(1,Math.ceil(pct/100*6)))+' 页 / 共 6 页';
+    if(wait) wait.textContent = pct>=100 ? '0 秒' : ('约 '+Math.max(0,Math.ceil((100-pct)/100*40))+' 秒');
+  }
+  function startJobTimer(){
+    stopJobTimer();
+    jobTimer=setInterval(function(){
+      if(jobState!=='printing'){ stopJobTimer(); return; }
+      jobProgress=Math.min(100, jobProgress+4);
+      renderJobProgress();
+      if(jobProgress>=100){
+        stopJobTimer(); jobState='ready'; renderJob();
+        toast('打印完成\n请前往设备取件');
+      }
+    }, 300);
+  }
+  function switchJob(){
+    var cur=selectedDevice||document.querySelector('#pg-printers .card');
+    var near=nearestReady(cur?cur.dataset.machine:'');
+    if(!near) return;
+    switchToDevice(near);
+  }
+  function startPrint(){
+    var d=selectedDevice||document.querySelector('#pg-printers .card');
+    if(!d) return;
+    beginJob(d, d.dataset.machine+' · 可用设备已确认', '已提交至 '+d.dataset.short+'\n任务正在打印');
+  }
+  function openModal(type){
+    var html='';
+    if(type==='report'){
+      var dev=selectedDevice||document.querySelector('#pg-printers .card');
+      var low=dev && dev.dataset.status==='low';
+      var tonerLabel=low?'碳粉不足':'碳粉耗尽';
+      var c1='checked', c2=low?'':'checked', c3=low?'':'checked';
+      html='<h4>报修这台设备</h4><p>系统已检测到以下问题，可多选确认。<br>也可补充其他，运维会立即收到通知。</p>'+
+        '<label class="opt"><input type="checkbox" name="issue" '+c1+'> '+tonerLabel+'</label>'+
+        '<label class="opt"><input type="checkbox" name="issue" '+c2+'> 卡纸</label>'+
+        '<label class="opt"><input type="checkbox" name="issue" '+c3+'> 队列停滞</label>'+
+        '<label class="opt"><input type="checkbox" name="issue" id="issueOther" onchange="toggleOther()"> 其他</label>'+
+        '<input class="other-input" id="otherText" placeholder="请简单描述遇到的问题…" style="display:none">'+
+        '<div class="acts"><button class="btn sec" onclick="closeModal()">算了</button>'+
+        '<button class="btn pri" onclick="submitReport()">提交报修</button></div>';
+    }else{
+      html='<h4>取消这个任务？</h4><p>打印将立即停止，<br>全额款项会退回原支付方式。</p>'+
+        '<div class="acts"><button class="btn sec" onclick="closeModal()">保留任务</button>'+
+        '<button class="btn danger" onclick="confirmCancel()">取消并退款</button></div>';
+    }
+    document.getElementById('dlg').innerHTML=html;
+    document.getElementById('modal').classList.add('show');
+  }
+  function closeModal(){document.getElementById('modal').classList.remove('show');}
+  function toggleOther(){
+    var r=document.getElementById('issueOther'), t=document.getElementById('otherText');
+    if(!r||!t) return;
+    t.style.display = r.checked?'block':'none';
+    if(r.checked) t.focus();
+  }
+  function submitReport(){
+    var r=document.getElementById('issueOther'), t=document.getElementById('otherText');
+    if(r && r.checked && t && !t.value.trim()){ toast('请先描述遇到的问题'); return; }
+    var all=document.querySelectorAll('.dlg input[name=issue]'), anyChecked=false, labels=[];
+    for(var i=0;i<all.length;i++){ if(all[i].checked){ anyChecked=true; labels.push(all[i].parentNode.textContent.trim()); } }
+    if(!anyChecked){ toast('请至少选择一个问题'); return; }
+    var dev=selectedDevice||document.querySelector('#pg-printers .card');
+    document.getElementById('ticketSub').textContent='工单 #RP-2048 · '+(dev?dev.dataset.machine:'—');
+    document.getElementById('ticketTitle').textContent=labels.join('、');
+    var b=document.getElementById('ticketBadge'), t3=document.getElementById('tk3');
+    b.textContent='维修中'; b.className='pill a';
+    t3.className='step active';
+    document.getElementById('tk3d').textContent='预计 15 分钟内处理完成';
+    closeModal(); go('ticket'); toast('报修已提交\n工单已创建');
+    clearTimeout(ticketTimer);
+    ticketTimer=setTimeout(function(){
+      b.textContent='已完成'; b.className='pill g';
+      t3.className='step done';
+      document.getElementById('tk3d').textContent='设备已修复 · 工单关闭';
+    }, 3500);
+  }
+  function confirmCancel(){
+    closeModal(); stopJobTimer(); jobState='cancelled';
+    renderJob();
+    toast('任务已取消 · 退款已发起');
+  }
+</script>
+</body>
+</html>
