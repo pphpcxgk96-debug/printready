@@ -49,12 +49,12 @@
   .topbar{height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px;
     background:#eef2f7;border-bottom:1px solid #e2e8f0;z-index:20;position:relative;flex:0 0 auto;}
   .topbar.hide{display:none;}
-  .topbar.cover-mode{background:transparent;border-bottom:0;}
+  .topbar.cover-mode{background:#1e293b;border-bottom:0;}
   .topbar.cover-mode .tb-back{visibility:hidden;}
-  .topbar.cover-mode .caps{border-color:rgba(255,255,255,.30);background:rgba(255,255,255,.14);box-shadow:0 2px 10px rgba(15,23,42,.18);}
+  .topbar.cover-mode .caps{border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.12);box-shadow:0 2px 10px rgba(15,23,42,.18);}
   .topbar.cover-mode .caps .dots::after{color:#e2e8f0;}
-  .topbar.cover-mode .caps .sep{background:rgba(255,255,255,.32);}
-  .topbar.cover-mode .caps .target::after{border-color:#e2e8f0;box-shadow:inset 0 0 0 3px #1e3a8a,inset 0 0 0 7px #e2e8f0;}
+  .topbar.cover-mode .caps .sep{background:rgba(255,255,255,.30);}
+  .topbar.cover-mode .caps .target::after{border-color:#e2e8f0;box-shadow:inset 0 0 0 3px #334155,inset 0 0 0 7px #e2e8f0;}
   .device-head{flex:0 0 auto;background:#fff;padding:14px 20px 12px;border-bottom:1px solid var(--line);z-index:5;}
   .device-head.hide{display:none;}
   .device-head h2{margin:0;font-size:18px;line-height:1.25;}
@@ -80,14 +80,14 @@
   /* ---------- Cover ---------- */
   /* Pin the cover to the whole viewport so the blue gradient fills the screen with no white gap */
   #pg-cover.active{height:100%;}
-  .cover{position:absolute;inset:0;background:linear-gradient(155deg,#0f172a 0%,#1e3a8a 46%,#2563eb 100%);
-    color:#fff;padding:calc(36px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));
+  .cover{position:absolute;inset:0;background:linear-gradient(180deg,#eef2f7 0%,#e2e8f0 55%,#cbd5e1 100%);
+    color:#1e293b;padding:calc(36px + env(safe-area-inset-top)) 26px calc(26px + env(safe-area-inset-bottom));
     display:flex;flex-direction:column;overflow:hidden;}
   .glow{position:absolute;width:420px;height:420px;border-radius:50%;right:-190px;top:80px;
-    background:radial-gradient(circle,rgba(96,165,250,.28),transparent 68%);z-index:0;}
+    background:radial-gradient(circle,rgba(148,163,184,.28),transparent 68%);z-index:0;}
   .cover::before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;
-    background:radial-gradient(circle,rgba(96,165,250,.30),transparent 68%);right:-130px;top:60px;}
-  .cover::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.10);
+    background:radial-gradient(circle,rgba(148,163,184,.30),transparent 68%);right:-130px;top:60px;}
+  .cover::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid rgba(15,23,42,.08);
     left:-120px;bottom:70px;}
   .cover h1{font-size:42px;line-height:1.05;margin:0;letter-spacing:-2px;font-weight:800;text-align:center;}
   .cover-top{text-align:center;position:relative;z-index:1;}
@@ -99,14 +99,14 @@
     display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font-size:11.5px;}
   .live-bar .lb-l{display:flex;align-items:center;gap:7px;}
   .live-bar .lb-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18);}
-  .live-bar .lb-r{color:#bfdbfe;}
+  .live-bar .lb-r{color:#64748b;}
   .cover-actions{display:flex;flex-direction:column;gap:12px;position:relative;z-index:1;}
-  .action-card{width:100%;display:flex;align-items:center;gap:14px;border:1px solid rgba(255,255,255,.28);
-    background:rgba(255,255,255,.10);border-radius:16px;padding:12px 16px;color:#fff;text-align:left;
+  .action-card{width:100%;display:flex;align-items:center;gap:14px;border:1px solid rgba(15,23,42,.10);
+    background:rgba(255,255,255,.72);border-radius:16px;padding:12px 16px;color:#1e293b;text-align:left;
     cursor:pointer;font:inherit;transition:background .18s,transform .18s;}
   .action-card:active{transform:scale(.985);}
-  .action-card.primary{background:#fff;color:#1d4ed8;border-color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18);}
-  .action-card .ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);
+  .action-card.primary{background:#fff;color:#1d4ed8;border-color:rgba(15,23,42,.12);box-shadow:0 12px 30px rgba(15,23,42,.12);}
+  .action-card .ic{width:40px;height:40px;border-radius:12px;background:rgba(15,23,42,.06);
     display:grid;place-items:center;flex:0 0 auto;}
   .action-card.primary .ic{background:#eff6ff;}
   .action-card .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
@@ -308,7 +308,7 @@
         <div class="cover-center" data-page-node-id="b1UhvBfpCCzDk0WLzynNRz">
             <div class="cover-art" data-page-node-id="aMTFZmgJsNwsx0Lp1Uah25">
               <svg class="art-svg" viewBox="0 0 260 200" role="img" aria-label="Printer" data-page-node-id="0Yj7xTuqRm0kh3nPlGWjot">
-                <g stroke="#ffffff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" data-page-node-id="bS94kooydVGBgoXqC7Ms3G">
+                <g stroke="#334155" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" data-page-node-id="bS94kooydVGBgoXqC7Ms3G">
                   <!-- paper feeding out from the top -->
                   <path d="M96 60V30h68v30" data-page-node-id="wnls8cZBXM0xLcIIw5P1a0"/>
                   <path d="M104 38h52M104 46h40" opacity="0.55" data-page-node-id="Jd8yQBY04GVVfQLzrKi0qL"/>
@@ -317,21 +317,21 @@
                   <!-- top scan cover line -->
                   <path d="M78 74h104" opacity="0.5" data-page-node-id="KTUNoMssGC8Jo2qahGoRGN"/>
                   <!-- control panel -->
-                  <circle cx="170" cy="96" r="4" fill="#4ade80" stroke="none" data-page-node-id="n0mKiv5uaPz7kdYslivs79"/>
-                  <circle cx="156" cy="96" r="3" fill="#93c5fd" stroke="none" data-page-node-id="2wo4GF2ooXMaYD6h2h8Ndp"/>
+                  <circle cx="170" cy="96" r="4" fill="#16a34a" stroke="none" data-page-node-id="n0mKiv5uaPz7kdYslivs79"/>
+                  <circle cx="156" cy="96" r="3" fill="#64748b" stroke="none" data-page-node-id="2wo4GF2ooXMaYD6h2h8Ndp"/>
                   <path d="M84 96h44" opacity="0.45" data-page-node-id="IeuLu6vIzY7H4Fzxn7HEe9"/>
                   <!-- output tray with a printed sheet -->
                   <path d="M92 128h76l14 34H78z" data-page-node-id="YMWPPJJPpwM6QyX6oQ2Y3b"/>
-                  <path d="M104 138h52l8 18H96z" fill="#ffffff" opacity="0.18" stroke="none" data-page-node-id="zojgl2FNIFVkHoXtVPR5gn"/>
-                  <path d="M112 145h36M112 151h26" stroke="#bfdbfe" stroke-width="2.5" opacity="0.9" data-page-node-id="asPPH8FqCowp4cBXJJKlDC"/>
+                  <path d="M104 138h52l8 18H96z" fill="#cbd5e1" opacity="0.55" stroke="none" data-page-node-id="zojgl2FNIFVkHoXtVPR5gn"/>
+                  <path d="M112 145h36M112 151h26" stroke="#64748b" stroke-width="2.5" opacity="0.9" data-page-node-id="asPPH8FqCowp4cBXJJKlDC"/>
                   <!-- little feet -->
                   <path d="M96 162v8M164 162v8" data-page-node-id="pkwUkXPiX7hI5SsNbQsNAB"/>
                 </g>
-                <g fill="#93c5fd" data-page-node-id="UiMe5OM6lbgB8xDyO1OzHy">
+                <g fill="#94a3b8" data-page-node-id="UiMe5OM6lbgB8xDyO1OzHy">
                   <circle cx="222" cy="70" r="4" data-page-node-id="nJ0sg62hF2t1qMHWMVq9NY"/>
                   <circle cx="40" cy="120" r="3.5" opacity="0.85" data-page-node-id="a6Df0JImFW7CCuXYBAhYQj"/>
                 </g>
-                <path d="M232 120h14M239 113v14" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round" data-page-node-id="onyIpKc9GAtsZ5RehEpmow"/>
+                <path d="M232 120h14M239 113v14" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" data-page-node-id="onyIpKc9GAtsZ5RehEpmow"/>
               </svg>
             </div>
           <div class="live-bar" data-page-node-id="93e5xt0gIsLuYcYCOhUh0z">
