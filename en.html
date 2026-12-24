@@ -24,14 +24,9 @@
     .app{width:100%;height:100dvh;max-height:none;border-radius:0;box-shadow:none;}
   }
 
-  /* ---------- Status bar ---------- */
-  .status{height:calc(30px + env(safe-area-inset-top));flex:0 0 calc(30px + env(safe-area-inset-top));
-    background:#fff;display:flex;align-items:center;justify-content:space-between;
-    padding:0 22px;font-size:12px;font-weight:700;color:#0f172a;position:relative;z-index:3;}
-  .status .right{display:flex;align-items:center;gap:5px;}
-  .status svg{display:block;}
+  /* ---------- Topbar capsule ---------- */
   .caps{display:flex;align-items:center;flex:0 0 auto;height:32px;border:1px solid rgba(15,23,42,.12);border-radius:18px;background:rgba(255,255,255,.7);
-    backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(15,23,42,.08);}
+    box-shadow:0 2px 10px rgba(15,23,42,.08);}
   .caps i{width:36px;height:30px;display:grid;place-items:center;font-style:normal;cursor:pointer;}
   .caps .dots::after{content:"•••";letter-spacing:1.5px;font-size:14px;font-weight:700;color:#475569;line-height:1;}
   .caps .sep{width:1px;height:16px;background:#cbd5e1;}
@@ -52,12 +47,6 @@
   @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
   /* Badge / pill color-pop */
   @keyframes popIn{0%{opacity:0;transform:scale(.85)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
-  /* Toast slide-in (from bottom) */
-  @keyframes toastSlide{from{opacity:0;transform:translate(-50%,-30%)}to{opacity:1;transform:translate(-50%,-50%)}}
-  /* Modal dialog pop-up */
-  @keyframes dlgPop{from{opacity:0;transform:scale(.9) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
-  /* Modal backdrop dim */
-  @keyframes backdropDim{from{opacity:0}to{opacity:1}}
   .pg.anim-slide{animation:slideLeft .30s cubic-bezier(.22,.61,.36,1);}
   .pg.anim-fade{animation:crossFade .28s ease;}
 
@@ -285,12 +274,16 @@
   /* ---------- Toast & modal (scoped to the screen) ---------- */
   .toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-38%);background:rgba(17,24,39,.92);color:#fff;
     padding:11px 16px;border-radius:10px;font-size:12px;line-height:1.5;max-width:86%;text-align:center;
-    box-shadow:0 14px 35px rgba(15,23,42,.25);white-space:pre-line;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:80;}
-  .toast.show{opacity:1;transform:translate(-50%,-50%);animation:toastSlide .28s cubic-bezier(.22,.61,.36,1);}
-  .modal{position:absolute;inset:0;background:rgba(15,23,42,.15);display:none;place-items:center;z-index:90;padding:20px;}
-  .modal.show{display:grid;animation:backdropDim .22s ease;}
-  .dlg{background:#fff;border-radius:18px;width:100%;max-width:360px;padding:23px;box-shadow:0 25px 70px rgba(15,23,42,.25);}
-  .modal.show .dlg{animation:dlgPop .26s cubic-bezier(.22,.61,.36,1);}
+    box-shadow:0 14px 35px rgba(15,23,42,.25);white-space:pre-line;opacity:0;pointer-events:none;
+    transition:opacity .22s ease,transform .26s cubic-bezier(.22,.61,.36,1);z-index:80;will-change:transform,opacity;}
+  .toast.show{opacity:1;transform:translate(-50%,-50%);}
+  .modal{position:absolute;inset:0;background:rgba(15,23,42,0);display:grid;place-items:center;z-index:90;padding:20px;
+    pointer-events:none;opacity:0;transition:opacity .18s ease,background-color .18s ease;}
+  .modal.show{background:rgba(15,23,42,.15);pointer-events:auto;opacity:1;}
+  .dlg{background:#fff;border-radius:18px;width:100%;max-width:360px;padding:23px;box-shadow:0 25px 70px rgba(15,23,42,.25);
+    opacity:0;transform:scale(.92) translateY(10px);transition:opacity .18s ease,transform .22s cubic-bezier(.22,.61,.36,1);
+    will-change:transform,opacity;}
+  .modal.show .dlg{opacity:1;transform:scale(1) translateY(0);}
   .dlg h4{margin:0 0 8px;font-size:17px;} .dlg p{margin:0 0 15px;font-size:12px;color:var(--muted);line-height:1.7;}
   .opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
     margin-bottom:8px;font-size:12px;cursor:pointer;}
@@ -303,14 +296,6 @@
 <body data-page-node-id="sZzasLHQOgGChazeE6057M">
 <div class="app" data-page-node-id="RyMcOO6WHizyfJC8mnqOUy">
 
-  <div class="status" data-page-node-id="728QLVNtm7H3NKuQVUuzvh">
-    <span data-page-node-id="d2LqJTn4HTDE5mZX9HhQcS">9:41</span>
-    <span class="right" data-page-node-id="vXgBzxAvUshkADd60MOF6s">
-      <svg width="14" height="11" viewBox="0 0 14 11" fill="#0f172a" data-page-node-id="ljOAzcgVn44fhUHS36MwK0"><rect x="0" y="7" width="2.5" height="4" rx="1" data-page-node-id="IqH6SuYvaTAZfV0jXCvgmS"/><rect x="4" y="5" width="2.5" height="6" rx="1" data-page-node-id="ogxD6NOlpP5m3NPzqd0xai"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="1" data-page-node-id="HsVX9U5FdCFg489JqK081B"/><rect x="12" y="0" width="2" height="11" rx="1" data-page-node-id="EBlhR6jDCe1YQML1TgnfpV"/></svg>
-      <svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" data-page-node-id="3JRNsj5vKYWFGyk4Hnk8mQ"><path d="M1 4a9 9 0 0 1 12 0" data-page-node-id="Knfe4jxkwFD0yGYVhIVcFc"/><path d="M3.5 6.5a5.5 5.5 0 0 1 7 0" data-page-node-id="MWu0vW5dq7AspbAcaoX7XA"/><circle cx="7" cy="9" r="1" fill="#0f172a" stroke="none" data-page-node-id="RcG83YzMt8pOSivgGjJ7bC"/></svg>
-      <svg width="21" height="10" viewBox="0 0 21 10" fill="none" stroke="#0f172a" stroke-width="1.2" data-page-node-id="KNvRLHFltXTFlSCewO9KGh"><rect x="0.5" y="0.5" width="17" height="9" rx="2.5" data-page-node-id="8QqqHlwD9qMFFiFtA903ax"/><rect x="2" y="2" width="13" height="6" rx="1" fill="#0f172a" data-page-node-id="T7kEkgPYYdEHPhLvViEC5Q"/><path d="M19 3.5v3a2 2 0 0 0 0-3" fill="#0f172a" data-page-node-id="6jUNqOML9WUyhMP5wEUiSl"/></svg>
-    </span>
-  </div>
   <div class="topbar cover-mode" id="topbar" data-page-node-id="FclPkb0TEr2v2wAyWvMM7n">
     <button class="tb-back" id="tbBack" onclick="topBack()" data-page-node-id="lWjcrjfE8cyRpz3n7YuUVn">‹ <span id="tbLabel" data-page-node-id="PDhUyA8ihpEccpgEgvXO2h">Back to cover</span></button>
     <div class="caps" data-page-node-id="NWzXiWHSVx34L73DlErYVo"><i class="dots" onclick="toast('Mini program menu')" data-page-node-id="XfYGrSFAs7LDWgfanZxFq2"></i><i class="sep" data-page-node-id="svmHAFBDvFyiQS1R3HAsDW"></i><i class="target" onclick="go('cover')" data-page-node-id="ivf9oXu4HYpeFRHh4wlHbL"></i></div>
