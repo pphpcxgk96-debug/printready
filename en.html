@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-page-node-id="UlQ0j4cTinhWBOrpMoWtWe">
-<head data-page-node-id="wwAlSbAWJXheBlbNWAX5E6">
-<meta charset="UTF-8" data-page-node-id="ceumofsW9vz2HKKDpvbuFX" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" data-page-node-id="MQiENJxtRSv6Mx88CtJajW" />
-<meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="VMt36bP39PtSQLeE8wG3hS" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="RnU8BCjSEv0SEQdfOFUEBT" />
+<html lang="en" data-page-node-id="Ut3XDY8R5O1wdRcTYrlXK1">
+<head data-page-node-id="0ed8SLXAXfQwUqwa45geSP">
+<meta charset="UTF-8" data-page-node-id="0sA0fQCFQjWO3ivY7tW8oz" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" data-page-node-id="sjoxLk7Jk46m7a6b0Khb3S" />
+<meta name="apple-mobile-web-app-capable" content="yes" data-page-node-id="VZ6oMiYL02iuP7PPynzAEx" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" data-page-node-id="kO0WNnFv0ExWszKPWaNsxI" />
 <title>PrintReady</title>
 <style>
   :root {
@@ -25,9 +25,9 @@
   }
 
   /* ---------- Status bar ---------- */
-  .status{height:calc(44px + env(safe-area-inset-top));flex:0 0 calc(44px + env(safe-area-inset-top));
-    background:#fff;display:flex;align-items:flex-end;justify-content:space-between;
-    padding:0 22px 6px;font-size:12px;font-weight:700;color:#0f172a;position:relative;z-index:3;}
+  .status{height:calc(30px + env(safe-area-inset-top));flex:0 0 calc(30px + env(safe-area-inset-top));
+    background:#fff;display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;font-size:12px;font-weight:700;color:#0f172a;position:relative;z-index:3;}
   .status .right{display:flex;align-items:center;gap:5px;}
   .status svg{display:block;}
   .caps{display:flex;align-items:center;flex:0 0 auto;height:32px;border:1px solid rgba(15,23,42,.12);border-radius:18px;background:rgba(255,255,255,.7);
@@ -184,6 +184,7 @@
     cursor:pointer;transition:all .18s;}
   .btn:active{transform:scale(.98);}
   .btn.pri{background:var(--blue);color:#fff;} .btn.sec{background:#f1f5f9;color:var(--blue);margin-top:9px;}
+  .btn.soft{background:#e8f1ff;color:var(--blue);margin-top:8px;}
 
   /* ---------- Confirm ---------- */
   .alert{background:#fff1f1;border:1px solid #fecaca;border-radius:14px;padding:14px;margin-bottom:22px;}
@@ -216,6 +217,15 @@
   .ready-head .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.12);}
   .ready-head b{font-size:14px;flex:1;}
   .ready-card p{margin:10px 0 14px;font-size:11px;color:#15803d;line-height:1.6;}
+  .verify-list{margin:12px 0 10px;border:1px solid #d9f2e2;border-radius:10px;background:#fff;overflow:hidden;}
+  .verify-item{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;font-size:11px;}
+  .verify-item + .verify-item{border-top:1px solid #eef7f1;}
+  .verify-item .vk{color:#475569;font-weight:600;display:inline-flex;align-items:center;gap:7px;}
+  .verify-item .vk::before{content:"✓";width:15px;height:15px;border-radius:50%;background:#16a34a;color:#fff;
+    font-size:10px;font-weight:700;display:inline-grid;place-items:center;flex:0 0 auto;}
+  .verify-item .vv{font-weight:700;color:#15803d;}
+  .retained{font-size:10px;color:#15803d;background:#e8f8ee;border:1px solid #d9f2e2;border-radius:8px;
+    padding:7px 10px;margin-bottom:12px;line-height:1.5;}
 
   /* ---------- Job ---------- */
   .jobnote{font-size:10px;color:var(--blue);font-weight:650;margin:-2px 0 18px;}
@@ -290,257 +300,271 @@
   .acts .btn.danger{background:var(--red);color:#fff;}
 </style>
 </head>
-<body data-page-node-id="xbr0svX28sTDuxODDzlTfr">
-<div class="app" data-page-node-id="FDHGnorVDifm6EaVmTSn3h">
+<body data-page-node-id="sZzasLHQOgGChazeE6057M">
+<div class="app" data-page-node-id="RyMcOO6WHizyfJC8mnqOUy">
 
-  <!-- status bar removed per request -->
-  <div class="topbar cover-mode" id="topbar" data-page-node-id="sShq7Icvs6N7Mqdo0mQvhx">
-    <button class="tb-back" id="tbBack" onclick="topBack()" data-page-node-id="CRfoC7cAiMp3LBSuZ4x4Ag">‹ <span id="tbLabel" data-page-node-id="M04J768d6wyMcPKVQVFOB8">Back to cover</span></button>
-    <div class="caps" data-page-node-id="7yGFxSxha0HIeLWz5hoDL8"><i class="dots" onclick="toast('Mini program menu')" data-page-node-id="7d2DDxpJILt5GeGsAFgkVJ"></i><i class="sep" data-page-node-id="87skqoidxXMyhKLKOGGzhv"></i><i class="target" onclick="go('cover')" data-page-node-id="1ZOueEIUdStBXLJ5JDHZNF"></i></div>
+  <div class="status" data-page-node-id="728QLVNtm7H3NKuQVUuzvh">
+    <span data-page-node-id="d2LqJTn4HTDE5mZX9HhQcS">9:41</span>
+    <span class="right" data-page-node-id="vXgBzxAvUshkADd60MOF6s">
+      <svg width="14" height="11" viewBox="0 0 14 11" fill="#0f172a" data-page-node-id="ljOAzcgVn44fhUHS36MwK0"><rect x="0" y="7" width="2.5" height="4" rx="1" data-page-node-id="IqH6SuYvaTAZfV0jXCvgmS"/><rect x="4" y="5" width="2.5" height="6" rx="1" data-page-node-id="ogxD6NOlpP5m3NPzqd0xai"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="1" data-page-node-id="HsVX9U5FdCFg489JqK081B"/><rect x="12" y="0" width="2" height="11" rx="1" data-page-node-id="EBlhR6jDCe1YQML1TgnfpV"/></svg>
+      <svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round" data-page-node-id="3JRNsj5vKYWFGyk4Hnk8mQ"><path d="M1 4a9 9 0 0 1 12 0" data-page-node-id="Knfe4jxkwFD0yGYVhIVcFc"/><path d="M3.5 6.5a5.5 5.5 0 0 1 7 0" data-page-node-id="MWu0vW5dq7AspbAcaoX7XA"/><circle cx="7" cy="9" r="1" fill="#0f172a" stroke="none" data-page-node-id="RcG83YzMt8pOSivgGjJ7bC"/></svg>
+      <svg width="21" height="10" viewBox="0 0 21 10" fill="none" stroke="#0f172a" stroke-width="1.2" data-page-node-id="KNvRLHFltXTFlSCewO9KGh"><rect x="0.5" y="0.5" width="17" height="9" rx="2.5" data-page-node-id="8QqqHlwD9qMFFiFtA903ax"/><rect x="2" y="2" width="13" height="6" rx="1" fill="#0f172a" data-page-node-id="T7kEkgPYYdEHPhLvViEC5Q"/><path d="M19 3.5v3a2 2 0 0 0 0-3" fill="#0f172a" data-page-node-id="6jUNqOML9WUyhMP5wEUiSl"/></svg>
+    </span>
+  </div>
+  <div class="topbar cover-mode" id="topbar" data-page-node-id="FclPkb0TEr2v2wAyWvMM7n">
+    <button class="tb-back" id="tbBack" onclick="topBack()" data-page-node-id="lWjcrjfE8cyRpz3n7YuUVn">‹ <span id="tbLabel" data-page-node-id="PDhUyA8ihpEccpgEgvXO2h">Back to cover</span></button>
+    <div class="caps" data-page-node-id="NWzXiWHSVx34L73DlErYVo"><i class="dots" onclick="toast('Mini program menu')" data-page-node-id="XfYGrSFAs7LDWgfanZxFq2"></i><i class="sep" data-page-node-id="svmHAFBDvFyiQS1R3HAsDW"></i><i class="target" onclick="go('cover')" data-page-node-id="ivf9oXu4HYpeFRHh4wlHbL"></i></div>
   </div>
 
-  <div class="device-head hide" id="deviceHead" data-page-node-id="Us5VPzqNyzVmL6Ow7ivnr8">
-        <h2 data-page-node-id="DJhjy3T8rSZ2qFuFY4zqcw">Campus Printers</h2>
-        <p class="sub refreshed" data-page-node-id="Vu4GSQRMbXsbJZFXMdJiIA"><svg class="rico" viewBox="0 0 24 24" onclick="refreshDevices()" title="Tap to refresh device status" data-page-node-id="oWM8y5KOTQJmvH2HfKQsee"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" data-page-node-id="8cagGrS2wkfQAcE8AuoTVa"/></svg><span data-page-node-id="KPrIIovF8yx5A9KnUWzTmu">Refreshed just now</span><em class="sort-hint" data-page-node-id="mvd9h1ZOaB0bEFpAh8rcKa">· nearest first</em></p>
-        <div class="filter-all" data-page-node-id="3DrFTGBWfsO82P2X8DsqNz">
-          <button class="chip on" onclick="filterMachines('all',this)" data-page-node-id="vNIdK9jmzLhlNTWexU2Fis">All · 11</button>
+  <div class="device-head hide" id="deviceHead" data-page-node-id="a5VSgSZgj7SU36dEwzY5gY">
+        <h2 data-page-node-id="heCC24uUuygICL7CiGxBPf">Campus Printers</h2>
+        <p class="sub refreshed" data-page-node-id="aoPWmtlkcy5CbKqVYzs6r3"><svg class="rico" viewBox="0 0 24 24" onclick="refreshDevices()" title="Tap to refresh device status" data-page-node-id="L7iUBB2hE4FRlpGiA8rRUh"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" data-page-node-id="7vmEKSqCq7L7RFwqPIdxSA"/></svg><span data-page-node-id="FuPhllfdXaHVHYmjVda7H2">Refreshed just now</span><em class="sort-hint" data-page-node-id="f11b3D3elpI6eUz7eAxOyb">· nearest first</em></p>
+        <div class="filter-all" data-page-node-id="tFsBqkaG2aGEfBGdxpiD4A">
+          <button class="chip on" onclick="filterMachines('all',this)" data-page-node-id="G8mRS6oYSKHKmSR4FvboL0">All · 11</button>
         </div>
-        <div class="filter-group" data-page-node-id="DFHZhozycVSO7LBPp8pHy8">
-          <span class="flabel" data-page-node-id="xCDxjEMG1VGetd2Bj0kBRn">BY STATUS</span>
-          <div class="filters" data-page-node-id="3ZbTVHV8G7PGHVVtdFAwlZ">
-            <button class="chip" onclick="filterMachines('ready',this)" data-page-node-id="38TOJNu497O9P0jBm5kYYK">Ready · 7</button>
-            <button class="chip" onclick="filterMachines('issues',this)" data-page-node-id="Kf2q7b0JBNNdHVNRRyuyDo">Issues · 4</button>
+        <div class="filter-group" data-page-node-id="9aZbE8IHA7WtCHBCeBraBq">
+          <span class="flabel" data-page-node-id="cwdSReH0KWYE4H2B93BQjF">BY STATUS</span>
+          <div class="filters" data-page-node-id="pw0zBrqDg8McSKtKDzYqzL">
+            <button class="chip" onclick="filterMachines('ready',this)" data-page-node-id="wdaN3GOymn3tFxSahHE53C">Ready · 7</button>
+            <button class="chip" onclick="filterMachines('issues',this)" data-page-node-id="yc2yIwDj8niK70JeBcPLze">Issues · 4</button>
           </div>
         </div>
-        <div class="filter-group" data-page-node-id="AxNLXAbCxmlCh4tO3pCbw7">
-          <span class="flabel" data-page-node-id="RQgdwczXycmiaOhiOwF0hS">BY CAMPUS</span>
-          <div class="filters place" data-page-node-id="AhynpfOtHei2l8g9GrWDx5">
-            <button class="chip" onclick="filterMachines('north',this)" data-page-node-id="1jYB2bcXqjuQK8pwlBLU6c">North · 6</button>
-            <button class="chip" onclick="filterMachines('south',this)" data-page-node-id="NAuzLLCCKyzYScMwmSudc5">South · 5</button>
+        <div class="filter-group" data-page-node-id="JoAqlMrsdhzZYl0oC9gZx7">
+          <span class="flabel" data-page-node-id="XkYS9F7PWduXYd9BKG2EIx">BY CAMPUS</span>
+          <div class="filters place" data-page-node-id="uRb2IqKQAnBxThuvA9IfYg">
+            <button class="chip" onclick="filterMachines('north',this)" data-page-node-id="gJ3rwqcuS9oSCaUBKOEl3U">North · 6</button>
+            <button class="chip" onclick="filterMachines('south',this)" data-page-node-id="yPfVRf3CSaXxBtZbjZdJ7S">South · 5</button>
           </div>
         </div>
   </div>
-  <div class="viewport" id="viewport" data-page-node-id="zK4QjTpRQMJaHaqBs6VIQc">
+  <div class="viewport" id="viewport" data-page-node-id="HGswsuCZucwgoSc0310YiC">
 
     <!-- Cover -->
-    <section class="pg active" id="pg-cover" data-page-node-id="0PH78RjAw5hg4T9vlDVy0E">
-      <div class="cover" data-page-node-id="yc7F1zhdiblDnJdqIpqluj">
-        <div class="glow" data-page-node-id="lR2795O8IIzle4YC6I23xW"></div>
-        <div class="cover-top" data-page-node-id="CyCaLueZ8Y9uV6OW6gPBPN">
-          <h1 data-page-node-id="PDm5ez4HwOW5QInIUc8IGs">PrintReady</h1>
-          <p class="tagline" data-page-node-id="NoXqwC4Y3cUhKKl1ZbjVCF">Print nearby　·　Grab &amp; go</p>
+    <section class="pg active" id="pg-cover" data-page-node-id="gyokLyqhWJAxGFwOak2P7W">
+      <div class="cover" data-page-node-id="34gj0fgkKmPj0bGQ439kNP">
+        <div class="glow" data-page-node-id="62aLvbO9Z3WppsVlglzTIA"></div>
+        <div class="cover-top" data-page-node-id="y4FxCIjBP96KHihMMbUVLc">
+          <h1 data-page-node-id="remwqIQEt2JM4o7mA6Tgom">PrintReady</h1>
+          <p class="tagline" data-page-node-id="2br7Cn9gRW1ltu8OIwslA0">Print nearby　·　Grab &amp; go</p>
         </div>
-        <div class="cover-center" data-page-node-id="b1UhvBfpCCzDk0WLzynNRz">
-            <div class="cover-art" data-page-node-id="aMTFZmgJsNwsx0Lp1Uah25">
-              <svg class="art-svg" viewBox="0 0 260 200" role="img" aria-label="Printer" data-page-node-id="0Yj7xTuqRm0kh3nPlGWjot">
-                <g stroke="#ffffff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" data-page-node-id="bS94kooydVGBgoXqC7Ms3G">
+        <div class="cover-center" data-page-node-id="U2zDfG4PWLgBMLMGYs8OSE">
+            <div class="cover-art" data-page-node-id="KVdEaDQT7ulxf16JrVgL1b">
+              <svg class="art-svg" viewBox="0 0 260 200" role="img" aria-label="Printer" data-page-node-id="itMMQIUftlpWtKW6uUheU5">
+                <g stroke="#ffffff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" data-page-node-id="F2KQNeW4mloG1dxiBsc0wH">
                   <!-- paper feeding out from the top -->
-                  <path d="M96 60V30h68v30" data-page-node-id="wnls8cZBXM0xLcIIw5P1a0"/>
-                  <path d="M104 38h52M104 46h40" opacity="0.55" data-page-node-id="Jd8yQBY04GVVfQLzrKi0qL"/>
+                  <path d="M96 60V30h68v30" data-page-node-id="edQRiXBJTxBYGYohOHeAop"/>
+                  <path d="M104 38h52M104 46h40" opacity="0.55" data-page-node-id="UY3DEaLfYkAR7HpZoYcjUn"/>
                   <!-- main body -->
-                  <rect x="66" y="62" width="128" height="66" rx="12" data-page-node-id="NqfDBPBWn01ZuEUXHmYokx"/>
+                  <rect x="66" y="62" width="128" height="66" rx="12" data-page-node-id="7SbVxjokttqHM7THYEddd8"/>
                   <!-- top scan cover line -->
-                  <path d="M78 74h104" opacity="0.5" data-page-node-id="KTUNoMssGC8Jo2qahGoRGN"/>
+                  <path d="M78 74h104" opacity="0.5" data-page-node-id="epefArfHsGpGTU4XKivqzI"/>
                   <!-- control panel -->
-                  <circle cx="170" cy="96" r="4" fill="#4ade80" stroke="none" data-page-node-id="n0mKiv5uaPz7kdYslivs79"/>
-                  <circle cx="156" cy="96" r="3" fill="#93c5fd" stroke="none" data-page-node-id="2wo4GF2ooXMaYD6h2h8Ndp"/>
-                  <path d="M84 96h44" opacity="0.45" data-page-node-id="IeuLu6vIzY7H4Fzxn7HEe9"/>
+                  <circle cx="170" cy="96" r="4" fill="#4ade80" stroke="none" data-page-node-id="cARz9X3VxufGJ6gZT23V9u"/>
+                  <circle cx="156" cy="96" r="3" fill="#93c5fd" stroke="none" data-page-node-id="8VED4gna7e8CpeDjpX20Kh"/>
+                  <path d="M84 96h44" opacity="0.45" data-page-node-id="SiB7jubszqe18ZBWs9XrZD"/>
                   <!-- output tray with a printed sheet -->
-                  <path d="M92 128h76l14 34H78z" data-page-node-id="YMWPPJJPpwM6QyX6oQ2Y3b"/>
-                  <path d="M104 138h52l8 18H96z" fill="#ffffff" opacity="0.18" stroke="none" data-page-node-id="zojgl2FNIFVkHoXtVPR5gn"/>
-                  <path d="M112 145h36M112 151h26" stroke="#bfdbfe" stroke-width="2.5" opacity="0.9" data-page-node-id="asPPH8FqCowp4cBXJJKlDC"/>
+                  <path d="M92 128h76l14 34H78z" data-page-node-id="T20VmwQojfkJEaCGX8DrOm"/>
+                  <path d="M104 138h52l8 18H96z" fill="#ffffff" opacity="0.18" stroke="none" data-page-node-id="iJHRTfQtzBmwziPmA2G4jS"/>
+                  <path d="M112 145h36M112 151h26" stroke="#bfdbfe" stroke-width="2.5" opacity="0.9" data-page-node-id="S2dNeVvUFueB8pTGfMgXRU"/>
                   <!-- little feet -->
-                  <path d="M96 162v8M164 162v8" data-page-node-id="pkwUkXPiX7hI5SsNbQsNAB"/>
+                  <path d="M96 162v8M164 162v8" data-page-node-id="BeXaLzph3Kgr7QGAvJCbCJ"/>
                 </g>
-                <g fill="#93c5fd" data-page-node-id="UiMe5OM6lbgB8xDyO1OzHy">
-                  <circle cx="222" cy="70" r="4" data-page-node-id="nJ0sg62hF2t1qMHWMVq9NY"/>
-                  <circle cx="40" cy="120" r="3.5" opacity="0.85" data-page-node-id="a6Df0JImFW7CCuXYBAhYQj"/>
+                <g fill="#93c5fd" data-page-node-id="lHFP5rNz78AlkoUHtyNjpb">
+                  <circle cx="222" cy="70" r="4" data-page-node-id="CqbeHStibiWf01tiCKsV8p"/>
+                  <circle cx="40" cy="120" r="3.5" opacity="0.85" data-page-node-id="W1V23UhouXHx9sI3HkgPrm"/>
                 </g>
-                <path d="M232 120h14M239 113v14" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round" data-page-node-id="onyIpKc9GAtsZ5RehEpmow"/>
+                <path d="M232 120h14M239 113v14" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round" data-page-node-id="vEGqWrKtUGIsHdlfZ9TozR"/>
               </svg>
             </div>
-          <div class="live-bar" data-page-node-id="93e5xt0gIsLuYcYCOhUh0z">
-            <span class="lb-l" data-page-node-id="lzNcLZwDDLduFpl4Cw2wBb"><span class="lb-dot" data-page-node-id="cflq0NqDfaekOGb9TSgDay"></span>7 printers available across campus</span>
+          <div class="live-bar" data-page-node-id="JEwrrIzUkzRYEqy1BHrCJ4">
+            <span class="lb-l" data-page-node-id="ebD8qACuzfrKrmjUPHagxC"><span class="lb-dot" data-page-node-id="jz7zwMVBo6TbYnNVwgNWjC"></span>7 printers available across campus</span>
           </div>
         </div>
-        <div class="cover-actions" data-page-node-id="AEaJZjHBn1m1A2WwCuzJBY">
-          <button class="action-card primary" onclick="uploadPrint()" data-page-node-id="5hoqmhkH0WXNRP4KGHIZUL">
-            <span class="ic" data-page-node-id="XChfhXBAztvDwUCTV1vRwN"><svg viewBox="0 0 24 24" data-page-node-id="JtAweHZE4GKGXLo0DWBoZ6"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" data-page-node-id="wvC1t1e1DFcHPU0IkpFUn7"/></svg></span>
-            <span class="txt" data-page-node-id="kBnLG87esIpBwYWDbZ44ZJ"><b data-page-node-id="HH89wH4nREqeQmuyAjmSCr">Upload file &amp; print</b></span>
-            <span class="arrow-group" data-page-node-id="dXhIL3Ziuq24O2xVteiCOI"><span class="dev-stack" data-page-node-id="YHNYkAAH4eA6lYbgWn6eQO"><span class="auto-tag" data-page-node-id="mSGsWJP9W9E7mHAt4EnFVR">In front of you</span><span class="device-inline" id="coverDevice" data-page-node-id="DzIAgAC7Di7AF7qZAvLB5e">Science Bldg 1</span></span><span class="arrow" data-page-node-id="ztqnPMxwIW8DEnMNgY2d0w">→</span></span>
+        <div class="cover-actions" data-page-node-id="b8BWLlcUxDIWFlMhfQoUCr">
+          <button class="action-card primary" onclick="uploadPrint()" data-page-node-id="wYZBZiDt9Q2sDoHQSBt4BW">
+            <span class="ic" data-page-node-id="QKQej34rQkwXQx6O0ysFkx"><svg viewBox="0 0 24 24" data-page-node-id="4aXlBqtHmD4REG4ATUc2tR"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" data-page-node-id="hqz5I6oLvZH9v3oGnpKVQM"/></svg></span>
+            <span class="txt" data-page-node-id="jgyyj2SjdXL111kt4Eojd5"><b data-page-node-id="zgJmF9N4MBdYqvs2zsMxQj">Upload file &amp; print</b></span>
+            <span class="arrow-group" data-page-node-id="iVkv2HzIBASi5F7yqE8dIM"><span class="dev-stack" data-page-node-id="hQguCi4aLEFxq7uzNzheMi"><span class="auto-tag" data-page-node-id="6o5QyfIaIXlNSKFzdlruUo">In front of you</span><span class="device-inline" id="coverDevice" data-page-node-id="GACr3lzG02DJODHcXsL8W2">Science Bldg 1</span></span><span class="arrow" data-page-node-id="rzoqpFHaSlvlsg6kALZjcH">→</span></span>
           </button>
-          <button class="action-card" onclick="go('printers')" data-page-node-id="GE276voZkyFZcTxyMiIsN5">
-            <span class="ic" data-page-node-id="nH3XQx9f0I4PW2Ep7WfTdC"><svg viewBox="0 0 24 24" data-page-node-id="VTUs296wAjEzamXJfQa5kF"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" data-page-node-id="F9B2ZxzQXHng5CFZiQ7YfI"/><path d="M6 14h12v7H6zM17 17h1" data-page-node-id="a1jqa8Pq2k8mj180WbAn01"/></svg></span>
-            <span class="txt" data-page-node-id="dUFPK0yjXK2gUzx3CSyzlF"><b data-page-node-id="MoN8FWWhuPrMsmhJxnTGMW">Nearby printers</b></span>
-            <span class="arrow" data-page-node-id="fcaA7wVnlDmCFSv6JSp38G">→</span>
+          <button class="action-card" onclick="go('printers')" data-page-node-id="gfTFC4kEDUjXZSYzDvYJBv">
+            <span class="ic" data-page-node-id="1pHXvleXtbL2kdQqH0icKQ"><svg viewBox="0 0 24 24" data-page-node-id="sgyxaIa8SrLcB88Q8j15EE"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" data-page-node-id="zlYQFHrgV7N12P9bu77be5"/><path d="M6 14h12v7H6zM17 17h1" data-page-node-id="yDYX3NfhuooSOwjxmX7c2f"/></svg></span>
+            <span class="txt" data-page-node-id="QJGW5K97hiOxNrVbuKRkBp"><b data-page-node-id="tWgLD06UbQ47FmHExRFUEU">Nearby printers</b></span>
+            <span class="arrow" data-page-node-id="S8Q7VHgctgK4BtJNo1zBCd">→</span>
           </button>
         </div>
       </div>
     </section>
 
     <!-- Devices -->
-    <section class="pg" id="pg-printers" data-page-node-id="DifBNuohkMrC6uNCA3CJKc">
-      <div class="content" data-page-node-id="16oBnEQRZJWWW7VRQol9PP">
-        <div class="card sel" data-machine="Science Bldg 1" data-short="Science Bldg 1" data-desc="~20 m away · Unavailable" data-status=down data-dist="20" data-cat="north" data-broken="1" onclick="pick(this)" data-page-node-id="NsXAjQ6xFSP3Pqp16KJnGZ">
-          <div class="head" data-page-node-id="Z5ujOmQivhqBfEHMwW2ER3"><span class="name" data-page-node-id="7LyY2UYD6GrUY12NnLRKlI">Science Bldg 1<span class="here" data-page-node-id="E8tEOOzTxQI607rikh0kws">In front of you</span></span><span class="pill r" data-page-node-id="hdFTXFiVORFKY7QSPpbn91">UNAVAILABLE</span></div>
-          <div class="metric" data-page-node-id="VpIaPtAE9INqheufdtQT5M"><span class="l" data-page-node-id="W2lvE1rkhZvOEbULk6PnYy">Toner</span><span class="bar" data-page-node-id="Lq4HScfIy0sfoMwjQS9sPP"><span class="out" style="width:3%" data-page-node-id="ifNvO3KvpvUtfJHMdP863y"></span></span><span class="v" data-page-node-id="w5mTSqC2s4sSs5oBaWKGJl">0%</span></div>
-          <div class="metric" data-page-node-id="304W4JcRK15XWKOReGpoCW"><span class="l" data-page-node-id="mP6KgZQwFRHRxN7RmtqXE4">Paper</span><span class="bar" data-page-node-id="prdaQw3Q98BzGKPz9pSXHW"><span class="good" style="width:100%" data-page-node-id="158rKDbPCXQ2Hx3k0iJTSN"></span></span><span class="v" data-page-node-id="qVuKrJe3VA6tXB7NcNNFfR">500/500 sheets</span></div>
-          <div class="metric" data-page-node-id="Pqtsd0YW2R55zcOFOEmtHC"><span class="l" data-page-node-id="MXiG7yvKk0nCee1wE8c0Nh">Queue</span><span class="bar" data-page-node-id="IZbKClltfBiYFYgxMSuPNO"><span class="out" style="width:3%" data-page-node-id="DJ5Tm21GcwmfAi3EwKaXn1"></span></span><span class="v" data-page-node-id="zOFFUmueDWWmXT9vLOGKBX">Stopped</span></div>
-          <div class="meta" data-page-node-id="AgnfVxstA70ws8uw2NkTzX"><span data-page-node-id="2I2UK65iK1qEguNsO4SrfH">Distance <b data-page-node-id="YeAuHnK4FuZzm7X9Kqpqi2">~20 m</b></span><span data-page-node-id="eZVGmehETTUkGRwpNiQLHp">Wait <b data-page-node-id="Epu0GvkHNQC1YnKyAxFJ6K">—</b></span><span data-page-node-id="lmwAKjQyH7fM5VkDhHbTzH">Science Bldg 1 · 1F</span></div>
+    <section class="pg" id="pg-printers" data-page-node-id="7djpRpDqTHYLNJSu2tHEwH">
+      <div class="content" data-page-node-id="SkSA1JAWGQ1NBKczYNujzb">
+        <div class="card sel" data-machine="Science Bldg 1" data-short="Science Bldg 1" data-desc="~20 m away · Unavailable" data-status=down data-dist="20" data-cat="north" data-broken="1" onclick="pick(this)" data-page-node-id="730QCAbziaz8l9sir31zGr">
+          <div class="head" data-page-node-id="D87sk6LnyDyQJOlzsebYr3"><span class="name" data-page-node-id="8epm8Gb4NDHYniAxQmtAJo">Science Bldg 1<span class="here" data-page-node-id="Rh7gVSnXVkfg1UDDAiyTkl">In front of you</span></span><span class="pill r" data-page-node-id="KQXZV5VcwnnU8OqbCnJtfO">UNAVAILABLE</span></div>
+          <div class="metric" data-page-node-id="GYoTQiQzBrhR17HgDVDnos"><span class="l" data-page-node-id="qsU6xWMlwTL7nnPJJ7FBB5">Toner</span><span class="bar" data-page-node-id="a53dy87WozKjEfP3uTMOhI"><span class="out" style="width:3%" data-page-node-id="0y6aVWsoygiuJrNfxORtBr"></span></span><span class="v" data-page-node-id="aGpE9safzotkl93f3NdkF3">0%</span></div>
+          <div class="metric" data-page-node-id="w37Vd1zFLSF5EzoWy9KwuZ"><span class="l" data-page-node-id="UvUQtfiG92hJ08PKB6P20h">Paper</span><span class="bar" data-page-node-id="2JGjXw06xgXaSe6rMSeUn0"><span class="good" style="width:100%" data-page-node-id="4k4shpvI8FjcKDOSGffc9B"></span></span><span class="v" data-page-node-id="VbMCUYHz1pJ2pNs3MancDL">500/500 sheets</span></div>
+          <div class="metric" data-page-node-id="5P23n2PMeAMGGBKZADZAtj"><span class="l" data-page-node-id="owWt7AwwcZDhj5oBzDm5vN">Queue</span><span class="bar" data-page-node-id="mddDERRULDlmjKP1nWJBNn"><span class="out" style="width:3%" data-page-node-id="q0dcbNWMM23yn96pJkf7jk"></span></span><span class="v" data-page-node-id="tNy6MB9Yrzma63SSQ1LuhF">Stopped</span></div>
+          <div class="meta" data-page-node-id="Y8jFSBW21I1AMmPYeO1GNE"><span data-page-node-id="UpFL2DjMZER16xKSgewgtt">Distance <b data-page-node-id="qby9j9THqO1FaFvThGNYrw">~20 m</b></span><span data-page-node-id="f3vh0uA24U7Jtrs4rAl6Fb">Wait <b data-page-node-id="rUruhzJDHNmtORt3wepYYG">—</b></span><span data-page-node-id="ClwEDDHQfcHxvys8oSpzSQ">Science Bldg 1 · 1F</span></div>
         </div>
-        <div class="card" data-machine="Library 01" data-short="#01" data-desc="~110 m away · Empty" data-status=ready data-dist="110" data-cat="north" onclick="pick(this)" data-page-node-id="oalmcc92OjP4dyu35KE5zr">
-          <div class="head" data-page-node-id="4N2S3Pr7wthh4rlAPUYCVT"><span class="name" data-page-node-id="hFoSi0GfO5FsBZNp2zYcvv">Library 01</span><span class="pill g" data-page-node-id="n672UyLGeDyhDiXDJ9e1oz">READY</span></div>
-          <div class="metric" data-page-node-id="l7zlqpMSmfjjYN7YZuImHg"><span class="l" data-page-node-id="pxx2JDXr4WDNwXTq92szTz">Toner</span><span class="bar" data-page-node-id="jYsC1ESyROp8XZLGcbI8Mw"><span class="good" style="width:92%" data-page-node-id="NAmFB0gbPW5AdeEwgiR80F"></span></span><span class="v" data-page-node-id="hxXxJ0DqzKLARnyh9bBZIF">92%</span></div>
-          <div class="metric" data-page-node-id="lhZCUNbBbnPJdBBswFXAWT"><span class="l" data-page-node-id="C0esx1QavsE24YdnfQRPsM">Paper</span><span class="bar" data-page-node-id="wDSCEvuQBqVKAJgNKVcWTy"><span class="good" style="width:100%" data-page-node-id="uwLGZuvE560J4ka8vWoGfk"></span></span><span class="v" data-page-node-id="tiEFckkAg3gVAghrXPoSn5">480/500 sheets</span></div>
-          <div class="metric" data-page-node-id="qFkli2a52IoG6OxvBmyim2"><span class="l" data-page-node-id="nZCOfNz5CmOzKayeOXePy6">Queue</span><span class="bar" data-page-node-id="sOveAsRoS34W2jAsnsBvYb"><span class="good" style="width:10%" data-page-node-id="ZA41gkhqIlRlWRXyzZKhe8"></span></span><span class="v" data-page-node-id="8a0saluAxT8ttnmw76PrQD">Empty</span></div>
-          <div class="meta" data-page-node-id="gJlLmtPrTRTKtPWbtVsI8M"><span data-page-node-id="A7JInaKZXZt07CF86OhvFB">Distance <b data-page-node-id="0CEED1Eev88MNFjlJIU6Eb">~110 m</b></span><span data-page-node-id="J4rlPgog3McEaVSGSCQDje">Wait <b data-page-node-id="c6mppEA3lj2SXbqFMjzQSi">Ready now</b></span><span data-page-node-id="084muIWzkstskcSKZ9uYnb">Library · 1F</span></div>
+        <div class="card" data-machine="Library 01" data-short="#01" data-desc="~110 m away · Empty" data-status=ready data-dist="110" data-cat="north" onclick="pick(this)" data-page-node-id="lknvxEofPr8z9O1VGEiZzr">
+          <div class="head" data-page-node-id="JqpWTT4QDZeau34UJgW42N"><span class="name" data-page-node-id="N8sKElnS2CjlhANm4IBiTX">Library 01</span><span class="pill g" data-page-node-id="Ys1bKvV0XZ4BWdpz6gDGjU">READY</span></div>
+          <div class="metric" data-page-node-id="UCgAoYUEeiP0z2fDAqJXMo"><span class="l" data-page-node-id="GxuRsgYTU6Vcda3PXC3xWN">Toner</span><span class="bar" data-page-node-id="VhBpSCrtVy1NMSstMivAcm"><span class="good" style="width:92%" data-page-node-id="ob2KRFE52r61FhQoqRGZX9"></span></span><span class="v" data-page-node-id="QpF5pFD3gIaVgvmHQ0JT1C">92%</span></div>
+          <div class="metric" data-page-node-id="8btvFjekjga5aHZvAKisDX"><span class="l" data-page-node-id="qfQIT0lkTK8SSu7bcY4qk2">Paper</span><span class="bar" data-page-node-id="Lkuk5AZGqHxjis4vsGOmHD"><span class="good" style="width:100%" data-page-node-id="dWiA0I4UqsGRY9bceGCCwM"></span></span><span class="v" data-page-node-id="hOKYvdE3A9lpmf21GvkpI1">480/500 sheets</span></div>
+          <div class="metric" data-page-node-id="CiSHUhL30oeNuTylPa0nqs"><span class="l" data-page-node-id="g4t03cMUsfW4HIGlyRNpxi">Queue</span><span class="bar" data-page-node-id="MypG2i7zHa9xjT1ZX6Sgn2"><span class="good" style="width:10%" data-page-node-id="iczNCWE7I0BDAqcCWgbHj1"></span></span><span class="v" data-page-node-id="r1x1hzdgnxFLjSGFo9ILYO">Empty</span></div>
+          <div class="meta" data-page-node-id="6ZjOXKcD0neAY7z43iuKJ4"><span data-page-node-id="ll9EWCcI7tLCOC4Ih5LNuB">Distance <b data-page-node-id="KUjBdMe8XPOBy5zxZmuZFG">~110 m</b></span><span data-page-node-id="UTuoizUBdJhQ6XkZuQ2Ep9">Wait <b data-page-node-id="sCbkVJdYCFn7qO7SOJuU1z">Ready now</b></span><span data-page-node-id="DxmTCQUS29MuG5qrdR4C9N">Library · 1F</span></div>
         </div>
-        <div class="card" data-machine="Library 02" data-short="#02" data-desc="~140 m away · 1 ahead" data-status=ready data-dist="140" data-cat="north" onclick="pick(this)" data-page-node-id="EDgwG9etbNIMO8bHkcLndU">
-          <div class="head" data-page-node-id="KvHl5EDFmIcPwlRvpHrfsF"><span class="name" data-page-node-id="QOQ7by0LoVnvzoOMLji9YB">Library 02</span><span class="pill g" data-page-node-id="rQaB87BsymHAyRHF7ARqd9">READY</span></div>
-          <div class="metric" data-page-node-id="EjQpXTViU089X72B03uvoj"><span class="l" data-page-node-id="289ndHYjyVNdFwvCU1ZV2N">Toner</span><span class="bar" data-page-node-id="zjKEjgDS8THzpR0iKIwc4A"><span class="good" style="width:68%" data-page-node-id="DaPBRwLvdPmJERuDTgwKjX"></span></span><span class="v" data-page-node-id="tb8OtqjTvkU8mIn85oC3YF">68%</span></div>
-          <div class="metric" data-page-node-id="BWPK3VkJDpBJqPkgKtCipg"><span class="l" data-page-node-id="uH56hhnstomThJFzx7rnFR">Paper</span><span class="bar" data-page-node-id="FoAmJibQ6euV2er5OCqTQ7"><span class="good" style="width:100%" data-page-node-id="zYp3EEctCGLJqk98BHStlE"></span></span><span class="v" data-page-node-id="57Rjx83vCc6nKSBxhkKbxX">420/500 sheets</span></div>
-          <div class="metric" data-page-node-id="ZRp9ri13M6BUbzZciDKanm"><span class="l" data-page-node-id="NSorPYcP0XEjuSIHQHkhma">Queue</span><span class="bar" data-page-node-id="140u8a2BIiGHXnrp0dG649"><span class="good" style="width:25%" data-page-node-id="loLh3mYQcOzwje1HEqa2Gf"></span></span><span class="v" data-page-node-id="rG3ydc6MSqZB2Ed0AuLwa9">1 ahead</span></div>
-          <div class="meta" data-page-node-id="Dlcy22bFtNEAvGw3mVOwG1"><span data-page-node-id="wKEofMoXFBQtaoGcIuIXNo">Distance <b data-page-node-id="PlyILA5rkB810b4FBHAiWd">~140 m</b></span><span data-page-node-id="oW73XZAIBGHr8qy9UDEYjZ">Wait <b data-page-node-id="jqBkuJrA92aYuCa3S2NZgg">~1 min</b></span><span data-page-node-id="j0GYED0facMQgsmHPO5uwH">Library · 2F</span></div>
+        <div class="card" data-machine="Library 02" data-short="#02" data-desc="~140 m away · 1 ahead" data-status=ready data-dist="140" data-cat="north" onclick="pick(this)" data-page-node-id="EIowxLnNYyxmmyYAU8cAEx">
+          <div class="head" data-page-node-id="OzrGO0IKnm6GcmwDcDMZO8"><span class="name" data-page-node-id="Eh84KiniK1bJJflLLhhFKR">Library 02</span><span class="pill g" data-page-node-id="cDolLlxQWInxnEfRSgiE9U">READY</span></div>
+          <div class="metric" data-page-node-id="vsruz4wMmc5xNF7xYBd9NS"><span class="l" data-page-node-id="EpFCTFKkSJF2KSXHqBCfoh">Toner</span><span class="bar" data-page-node-id="DVrY1hhcWLXPESFde3UBSo"><span class="good" style="width:68%" data-page-node-id="41f7igL5gbkmBlF8Vy3rey"></span></span><span class="v" data-page-node-id="KhfYIK5SiFD6PHiFxtjwWy">68%</span></div>
+          <div class="metric" data-page-node-id="ioL3H7hAehrGHCQPe1CFjO"><span class="l" data-page-node-id="JpYPD6aeejDy15Ap3zgUY2">Paper</span><span class="bar" data-page-node-id="kzDDCRQUFlyBo498ZAZKSp"><span class="good" style="width:100%" data-page-node-id="pxUxKgCH1Une1uTAAPhQCz"></span></span><span class="v" data-page-node-id="rJbuHIv7QcMW3BvSEhZWNr">420/500 sheets</span></div>
+          <div class="metric" data-page-node-id="Q9lCkeHFs8hUDwZm5xpESt"><span class="l" data-page-node-id="BSdz5yKH7HWFrrUbvoDZqZ">Queue</span><span class="bar" data-page-node-id="ewSqpnYg40qncItvRBKfHX"><span class="good" style="width:25%" data-page-node-id="qL9doxRbVQzbMDpGlhcVOR"></span></span><span class="v" data-page-node-id="ImRTfDfrksj3VQRMlNyHAI">1 ahead</span></div>
+          <div class="meta" data-page-node-id="YZWAdxJRWGYiGy1ak1lsgQ"><span data-page-node-id="x3yEiGNlsAT9PvAwpJSIcw">Distance <b data-page-node-id="KoEWBlQntOHCsYHCc9wC6I">~140 m</b></span><span data-page-node-id="jNmuFVjw4XMPNZVNFr2QYy">Wait <b data-page-node-id="WNA34zDaxRCb0VDg1zioUL">~1 min</b></span><span data-page-node-id="D5uAnoZDAy9uhh7KHj97aS">Library · 2F</span></div>
         </div>
-        <div class="card" data-machine="Canteen 2" data-short="Canteen 2" data-desc="~210 m away · 2 ahead" data-status=low data-dist="210" data-cat="south" onclick="pick(this)" data-page-node-id="NH5baB0x4k8KPnWeqH1Ktr">
-          <div class="head" data-page-node-id="IHvl8xLMilAWD4HfMNG0r1"><span class="name" data-page-node-id="oceSBtm3k0OvDkJCDGOJ3E">Canteen 2</span><span class="pill a" data-page-node-id="h3fhFdA2UDB8oDSB8WPkkv">LOW TONER</span></div>
-          <div class="metric" data-page-node-id="C9JAOX59qKsiie7aHc3X1j"><span class="l" data-page-node-id="GLC7qgRHPflalEjquHlovh">Toner</span><span class="bar" data-page-node-id="kmXjk2BFTmh8lbng3APHv8"><span class="low" style="width:22%" data-page-node-id="sx6Oq8XMM6dj5wZUZ4mDfV"></span></span><span class="v" data-page-node-id="67hlfb5DKVHOzjjw2FiOKe">22%</span></div>
-          <div class="metric" data-page-node-id="s34Asxv3914RuoeLD6n3eS"><span class="l" data-page-node-id="oyCqxSL2Lm0BTA2cmfduMU">Paper</span><span class="bar" data-page-node-id="uiQy9XnykuHsFPwBdBB1xw"><span class="low" style="width:65%" data-page-node-id="fqzITClZJAMtKzc3Nvmovz"></span></span><span class="v" data-page-node-id="y61ECcHYLsxBIyCg9UUkYo">325/500 sheets</span></div>
-          <div class="metric" data-page-node-id="3ULLQIDc80U2dgt6iTC3Nb"><span class="l" data-page-node-id="WO3dL73TI34jvckArdY95n">Queue</span><span class="bar" data-page-node-id="5BuHew4kPAQnqmg0XkoWfo"><span class="good" style="width:40%" data-page-node-id="dERNmRgCH1B7eXlTFBYrXJ"></span></span><span class="v" data-page-node-id="gNd6BVsS7j4umNzDmiOh9U">2 ahead</span></div>
-          <div class="meta" data-page-node-id="NxyxHVX2ojiKHhVYsuNKqj"><span data-page-node-id="VIq4XRj2ZEucuIfa1UMmBE">Distance <b data-page-node-id="n7XF5MV79N7qpkc8D8eBc2">~210 m</b></span><span data-page-node-id="Z0o6LfvO4JT1VqyprDF5Bb">Wait <b data-page-node-id="0OlNf4XWWSu7A1o9boFKKc">~3 min</b></span><span data-page-node-id="neoDSc9YCfoNCFMv7v0wuz">Canteen 2 · 1F</span></div>
+        <div class="card" data-machine="Canteen 2" data-short="Canteen 2" data-desc="~210 m away · 2 ahead" data-status=low data-dist="210" data-cat="south" onclick="pick(this)" data-page-node-id="GaOzY5Ri6L6Gw7Djqi4pWl">
+          <div class="head" data-page-node-id="qQ4EHKQo0PR3YgGStvnsAF"><span class="name" data-page-node-id="1tyaXP8pxFhDXSCPvZHn3p">Canteen 2</span><span class="pill a" data-page-node-id="8Dx1gDTneAbaLA3zwDcQfZ">LOW TONER</span></div>
+          <div class="metric" data-page-node-id="niyKNMHDWMf4c1CbkuVLkP"><span class="l" data-page-node-id="EdYXEhMgo2YGAa4vds6V6V">Toner</span><span class="bar" data-page-node-id="x2D7ncejDVl7v3eGUHwNzy"><span class="low" style="width:22%" data-page-node-id="jmPYCeHxcl9DnCZfe83emf"></span></span><span class="v" data-page-node-id="AGglUfGTk5mBGhpQ5S81hD">22%</span></div>
+          <div class="metric" data-page-node-id="d7XHNrvruc7RDeykWJCbMc"><span class="l" data-page-node-id="e7FQn1xkmZjYdmL9HQBRqi">Paper</span><span class="bar" data-page-node-id="nhsdiWkGHgLCx9wEDq9EXH"><span class="low" style="width:65%" data-page-node-id="VZSNoaVRaLLJNc0VqPieHm"></span></span><span class="v" data-page-node-id="n3c4tGLL9zVFRDNa8qElM1">325/500 sheets</span></div>
+          <div class="metric" data-page-node-id="EOIi6f4jDr7O3SZBCSJT2p"><span class="l" data-page-node-id="HPyFe3L9nLhAlI0dqJb0dv">Queue</span><span class="bar" data-page-node-id="Soj3wXkfJXIsHhZJW2s66z"><span class="good" style="width:40%" data-page-node-id="1VGwKQcs78vNS7ldwVubYy"></span></span><span class="v" data-page-node-id="vqVkSP4n4e41ekDEcGNl94">2 ahead</span></div>
+          <div class="meta" data-page-node-id="NwMlOPus6EiB9X34VzaCSK"><span data-page-node-id="FyeAQ1vxftXb00wW9xEQHd">Distance <b data-page-node-id="x2sovVhjNBQx3rhzZis5vt">~210 m</b></span><span data-page-node-id="cWNAfdgzUzl9tTGqLUwePF">Wait <b data-page-node-id="YmGgz2RALFyzpljlWLXflS">~3 min</b></span><span data-page-node-id="WAGPVrzbDA8lrKooE6bvSn">Canteen 2 · 1F</span></div>
         </div>
-        <div class="card" data-machine="Chengjun Dorm 2" data-short="Chengjun Dorm 2" data-desc="~260 m away · 4 ahead" data-status=low data-dist="260" data-cat="south" onclick="pick(this)" data-page-node-id="gFm8eTizz4feEdjuVI6NUA">
-          <div class="head" data-page-node-id="El1yzQ84qfehOqSTxTSGlQ"><span class="name" data-page-node-id="NCUbBHBIpm4RPoSobhuRl4">Chengjun Dorm 2</span><span class="pill a" data-page-node-id="Wvcsx4lDivg13ZZa1Myb9h">LOW TONER</span></div>
-          <div class="metric" data-page-node-id="NkXo1o7MxH4PZi3tIrp0c0"><span class="l" data-page-node-id="Ff5FOrgJwFve4MLNZD5EKV">Toner</span><span class="bar" data-page-node-id="l5sEk4OBQ5kd6Yy0XCAD3Q"><span class="low" style="width:18%" data-page-node-id="otueWoHhPedazH2TtuxpGW"></span></span><span class="v" data-page-node-id="SBasONhOfWGyTZ7ZTC0PBp">18%</span></div>
-          <div class="metric" data-page-node-id="gLGpWuEsn3QLKy4BGcHhI7"><span class="l" data-page-node-id="HB3JqpzBVp1b8O1uMbjGm5">Paper</span><span class="bar" data-page-node-id="rfIggqxUx43yWL94nfPul6"><span class="good" style="width:100%" data-page-node-id="s1Fiq7vkiPn1JPDyB7mmAZ"></span></span><span class="v" data-page-node-id="uH1ke4VnhBNFJvOe7cCGVP">500/500 sheets</span></div>
-          <div class="metric" data-page-node-id="grdCwX0hm5FDos8tzULwSH"><span class="l" data-page-node-id="fTqZd2k9J40CFoIgdvuOLI">Queue</span><span class="bar" data-page-node-id="JdCl1lJwBHTRHjPHAl0jNL"><span class="low" style="width:55%" data-page-node-id="BfzDIEM688rqVcJYNZpAV6"></span></span><span class="v" data-page-node-id="dXHmRQ9kbPsg6PF99a6hN4">4 ahead</span></div>
-          <div class="meta" data-page-node-id="cDxRGpAy6wegxaAvWdfRCT"><span data-page-node-id="B2shYlouN5C39vWqiPOi6N">Distance <b data-page-node-id="9mvYn9KoW1SqOb5WEdm9K4">~260 m</b></span><span data-page-node-id="A0mS9wD2I3yCam7RrDNEME">Wait <b data-page-node-id="YfGNcKQRXLeLYpPU6o9WHF">~4 min</b></span><span data-page-node-id="3l15B4sucX4GeEIxBBTWFo">Chengjun Dorm 2 · 1F</span></div>
+        <div class="card" data-machine="Chengjun Dorm 2" data-short="Chengjun Dorm 2" data-desc="~260 m away · 4 ahead" data-status=low data-dist="260" data-cat="south" onclick="pick(this)" data-page-node-id="2XIFvBXUKSlhlRfsFIEruE">
+          <div class="head" data-page-node-id="K268JlcnFmsBCAnLHRaW8w"><span class="name" data-page-node-id="GuQdQFBiXCk4HP6R3GJVoW">Chengjun Dorm 2</span><span class="pill a" data-page-node-id="JIxaB8zt1W1pKpg5khCoY5">LOW TONER</span></div>
+          <div class="metric" data-page-node-id="QaK1SeJAAjIyIlRxywUSdx"><span class="l" data-page-node-id="NCWqagO8ChxDSQt4gQATCd">Toner</span><span class="bar" data-page-node-id="kFlpS3aLce0QVojdgUG8KS"><span class="low" style="width:18%" data-page-node-id="bM7K7vSEaoO9zADi9CXOzg"></span></span><span class="v" data-page-node-id="bDfdsrEbbe4RZvtNhDDUEp">18%</span></div>
+          <div class="metric" data-page-node-id="wHo1dgyN4HojdxV63slIkz"><span class="l" data-page-node-id="IGFEr2p6SFt9UHhDUykKxQ">Paper</span><span class="bar" data-page-node-id="VZ4GbUBf2qKzKX9kxWmlJp"><span class="good" style="width:100%" data-page-node-id="9VUF2cNffh8pIGBB6tsBOJ"></span></span><span class="v" data-page-node-id="DB9hgThdIVHORCDxrCjX1F">500/500 sheets</span></div>
+          <div class="metric" data-page-node-id="83MbKv6zrhDQUOavcOavZT"><span class="l" data-page-node-id="eQo8A16fsSlGNTyfdoY5Hb">Queue</span><span class="bar" data-page-node-id="v8YlqpN9PvIjsLecGPp25G"><span class="low" style="width:55%" data-page-node-id="RLm7Kol4XLRns5UOTLFI6X"></span></span><span class="v" data-page-node-id="uCr3RZ7ZhXDoiLYSJ0SwMg">4 ahead</span></div>
+          <div class="meta" data-page-node-id="492T3FfLipfzBbylUbWiAA"><span data-page-node-id="qmXpBCSjSHiWCIcuerbNIC">Distance <b data-page-node-id="1Hco984crq82vlaSEXDK9T">~260 m</b></span><span data-page-node-id="cXY6jRuhJGAaPoJGKEywzu">Wait <b data-page-node-id="YPEidXxpFFLuR7kNbnTue2">~4 min</b></span><span data-page-node-id="XUGNH7F9pAhqCyhnx9asFn">Chengjun Dorm 2 · 1F</span></div>
         </div>
-        <div class="card" data-machine="Science Hall" data-short="Science Hall" data-desc="~320 m away · 2 ahead" data-status=ready data-dist="320" data-cat="south" onclick="pick(this)" data-page-node-id="4vKSomT0azbLvqP85kD7HY">
-          <div class="head" data-page-node-id="Cl1wVi7wB1rrXkGvf5qv52"><span class="name" data-page-node-id="TNriAbSq9HmiqlobI4YkdS">Science Hall</span><span class="pill g" data-page-node-id="QjhPYhk4qoUTmGAUrNrVe7">READY</span></div>
-          <div class="metric" data-page-node-id="mfSjgU7cvMchQwjN7EV3PL"><span class="l" data-page-node-id="yX2cchLhk3RdQCBVeMIPgw">Toner</span><span class="bar" data-page-node-id="shaFxvHWk3w2CDPUbH4mX8"><span class="good" style="width:76%" data-page-node-id="6v6T1WcJN84Nw0V59DoH3Z"></span></span><span class="v" data-page-node-id="DpEZXJ5rVt7QnWRDT3O8HB">76%</span></div>
-          <div class="metric" data-page-node-id="eVfjMQXHtvx8xWDjIAiInD"><span class="l" data-page-node-id="cfO2FJ93HoFOqOhqmYnLCp">Paper</span><span class="bar" data-page-node-id="HdSxkrzfN4BcYc2ee2OzaU"><span class="good" style="width:80%" data-page-node-id="QgTqPm3nifM9cPiQADA1X2"></span></span><span class="v" data-page-node-id="YeC53eeHQ2GrRrxo0RBjnT">400/500 sheets</span></div>
-          <div class="metric" data-page-node-id="eU6thPNeJJn9EioUr3VrFG"><span class="l" data-page-node-id="JzGNqgzCsHRqyDxhLJ3dpz">Queue</span><span class="bar" data-page-node-id="C4DecPkTKpsHk4m6GxEiLA"><span class="good" style="width:35%" data-page-node-id="dpa65n1MYVYCelt0vtKxlP"></span></span><span class="v" data-page-node-id="oKH1NMjmtsCt4lHxg8y1AN">2 ahead</span></div>
-          <div class="meta" data-page-node-id="RYGBXt0FL1d7SpT3FTzCX7"><span data-page-node-id="SxEAWF6p5tAQBPDuahijJ9">Distance <b data-page-node-id="FIKVeb8KKwgvS0B2A9BSwS">~320 m</b></span><span data-page-node-id="k5XDs7r1GUKTXYOU21P0Vq">Wait <b data-page-node-id="iEIamUXeO6oh1eGGcYJ4co">~2 min</b></span><span data-page-node-id="9PZBAyiBAF857gOmF0Z3Fy">Science Hall · 2F</span></div>
+        <div class="card" data-machine="Science Hall" data-short="Science Hall" data-desc="~320 m away · 2 ahead" data-status=ready data-dist="320" data-cat="south" onclick="pick(this)" data-page-node-id="RsHo0m59KCWrTdX4j88PKH">
+          <div class="head" data-page-node-id="9GiGP3ZjoE04J4FgecbbVA"><span class="name" data-page-node-id="FRgQTPo36BrGiF2dEd7beh">Science Hall</span><span class="pill g" data-page-node-id="Wu7jAB3uLOrtaNBrE9JXbl">READY</span></div>
+          <div class="metric" data-page-node-id="pwFzQGcuuAjsEJ66Esa5pq"><span class="l" data-page-node-id="8qPbtJF6W6INzNShaFcQn5">Toner</span><span class="bar" data-page-node-id="wGJryLif5MCPsKhRJ4oiw7"><span class="good" style="width:76%" data-page-node-id="NWAF3Mus5oBqzF5KUIuPD9"></span></span><span class="v" data-page-node-id="KtiPNl7wfeiW9npKSDI5gr">76%</span></div>
+          <div class="metric" data-page-node-id="dGyw2gM8z1gHYz14qbpDCm"><span class="l" data-page-node-id="D41Ekjq049tLG1EHHVyvFu">Paper</span><span class="bar" data-page-node-id="kK7LaSI3dQbbBYKG0SOpXp"><span class="good" style="width:80%" data-page-node-id="1pECMnA9NV8ITnBfJJqvd9"></span></span><span class="v" data-page-node-id="kfu2sIfCnOXKWub4sTZXAj">400/500 sheets</span></div>
+          <div class="metric" data-page-node-id="v76G7SlVsBLonk4QwkU8rI"><span class="l" data-page-node-id="4zbtOVI0nAf4j47bRbFDr8">Queue</span><span class="bar" data-page-node-id="fjitxgIPpm2a5rrdiu1NIP"><span class="good" style="width:35%" data-page-node-id="DEc0HMRa9wNmv7KsnccFH9"></span></span><span class="v" data-page-node-id="BghaPK9P5B7mUdU8QwNvuZ">2 ahead</span></div>
+          <div class="meta" data-page-node-id="tvi8yJj1IbyVWPBHh3KLYk"><span data-page-node-id="4EvIaPsYJflAW4liGRc5Ym">Distance <b data-page-node-id="mlUwgJTJSmEAypMIp5keIX">~320 m</b></span><span data-page-node-id="6r3hb7k3bZlC9dD6cLqJ5Q">Wait <b data-page-node-id="kT7CNRNps6Mk5rI26sB6FF">~2 min</b></span><span data-page-node-id="gaq3ASyQVZU92j1c4kT57c">Science Hall · 2F</span></div>
         </div>
-        <div class="card" data-machine="Liberal Arts Bldg 2" data-short="Arts Bldg 2" data-desc="~360 m away · Empty" data-status=ready data-dist="360" data-cat="north" onclick="pick(this)" data-page-node-id="BNck389Le34EbanCOQqiFh">
-          <div class="head" data-page-node-id="vJhuYz25hSA7axSq21Kt6D"><span class="name" data-page-node-id="bGhxJASKZLNAjktjW6Ph4v">Liberal Arts Bldg 2</span><span class="pill g" data-page-node-id="JSTYgug35fADjeFEDyGEYH">READY</span></div>
-          <div class="metric" data-page-node-id="f4u05AmxUNyFDAIWkK1O8m"><span class="l" data-page-node-id="ue4GGpAt0wITgZenyXmQkk">Toner</span><span class="bar" data-page-node-id="EpYYSe4cWkKxoTXYQbJDvM"><span class="good" style="width:88%" data-page-node-id="YDdDnRgLpPs060IgM2h3Pw"></span></span><span class="v" data-page-node-id="UNWLLR8yDqfMFGRudWMGE7">88%</span></div>
-          <div class="metric" data-page-node-id="FNUToeAA4tBtRoAJ2RXWWQ"><span class="l" data-page-node-id="0dHja2QfZJZ4ulgQruA5Rk">Paper</span><span class="bar" data-page-node-id="BbAy4f9ngxaMGK77N4TSzR"><span class="good" style="width:100%" data-page-node-id="mb8wL4j8OTJfBxrSSmA4FV"></span></span><span class="v" data-page-node-id="77uRhWPY5Sx3Co9vk0ZiXa">500/500 sheets</span></div>
-          <div class="metric" data-page-node-id="K38NeA0VJEBRrLDG5OemZ9"><span class="l" data-page-node-id="ZFcZjBOpIlfcb8PzksAGf5">Queue</span><span class="bar" data-page-node-id="1CbHz4gTiaIGqvWqjqjDdC"><span class="good" style="width:10%" data-page-node-id="M2JmJDxsg4mljXv3YCvcEJ"></span></span><span class="v" data-page-node-id="OMvKchxPwmVnInV6ueIaFz">Empty</span></div>
-          <div class="meta" data-page-node-id="POgr9V1jO53kc4UdT7bmAq"><span data-page-node-id="V0NDqZKmCpVFqgiXJL8jfq">Distance <b data-page-node-id="jCQnwosH8mrtf9M75N5zrL">~360 m</b></span><span data-page-node-id="sAMXmzPint4wrAHYftSXqU">Wait <b data-page-node-id="d8lEFx7oeAviik2Ex1W6UP">Ready now</b></span><span data-page-node-id="LH1CFMDV5WHrVuWGqsM88W">Liberal Arts Bldg 2 · 2F</span></div>
+        <div class="card" data-machine="Liberal Arts Bldg 2" data-short="Arts Bldg 2" data-desc="~360 m away · Empty" data-status=ready data-dist="360" data-cat="north" onclick="pick(this)" data-page-node-id="g6V1zdyzAExJLeM1WfNqnu">
+          <div class="head" data-page-node-id="ongiduKCDfD3CcOMBjOQJu"><span class="name" data-page-node-id="jKaJbiucY4aHP1jpKR6vem">Liberal Arts Bldg 2</span><span class="pill g" data-page-node-id="bFZKMxJC3mY28Fv7XXRKZt">READY</span></div>
+          <div class="metric" data-page-node-id="2EOkaBBmMQksOFHIkPIJRh"><span class="l" data-page-node-id="kQMjzVVHSlWfBmctNc0r6u">Toner</span><span class="bar" data-page-node-id="U2HGG0Ojf4Uv1TAWcP4GjL"><span class="good" style="width:88%" data-page-node-id="fjjuMSHOdaUGuz1HmW026P"></span></span><span class="v" data-page-node-id="hyFjBGXG0mBBIrsSskI3k2">88%</span></div>
+          <div class="metric" data-page-node-id="vJHpEKSKVue23DdjCGRSUb"><span class="l" data-page-node-id="mCljAkRtcRKJ6EBa0zgky4">Paper</span><span class="bar" data-page-node-id="nft0ehPQuErpyHGW8DQX20"><span class="good" style="width:100%" data-page-node-id="qCCKKFhekNPWfJNh5XqJXC"></span></span><span class="v" data-page-node-id="qQzsNGq4nJ1PmYwgAx7LtH">500/500 sheets</span></div>
+          <div class="metric" data-page-node-id="azyWPZaZT1LkgVj7EGhPbg"><span class="l" data-page-node-id="WlCpzegR5ZCtCATFNPO9ME">Queue</span><span class="bar" data-page-node-id="nByiVaEuObwAJguDjB11rg"><span class="good" style="width:10%" data-page-node-id="JVeehEaETK52QBanSRsaEu"></span></span><span class="v" data-page-node-id="BOTZ370bxKLsvl6QIzXjpB">Empty</span></div>
+          <div class="meta" data-page-node-id="vfHN5EO5fNpfzlwGAqeijH"><span data-page-node-id="fUnYUHRKDMXhqKrIZL3eOb">Distance <b data-page-node-id="nGP6UzZIxtNb5cHfOiATq5">~360 m</b></span><span data-page-node-id="ZLpdQ4H8BE3oC6AQE6kfS5">Wait <b data-page-node-id="squJUWRMFfgJd7NKCVwoaS">Ready now</b></span><span data-page-node-id="6qjRwf3ER78dKlt0bd94Z6">Liberal Arts Bldg 2 · 2F</span></div>
         </div>
-        <div class="card" data-machine="Zhiyuan Hall" data-short="Zhiyuan Hall" data-desc="~380 m away · Empty" data-status=ready data-dist="380" data-cat="south" onclick="pick(this)" data-page-node-id="QuHEzjU1OuJKFXSgRMqzmH">
-          <div class="head" data-page-node-id="ptkCv2DVjhzkEy0BJNbwyF"><span class="name" data-page-node-id="3ucVOa4fYSuYpkzlZxbEap">Zhiyuan Hall</span><span class="pill g" data-page-node-id="X95uF4nl9PZpQQN9kJueKc">READY</span></div>
-          <div class="metric" data-page-node-id="rX7oWnVVgTXLYVuAZRT8th"><span class="l" data-page-node-id="uIHD5lH1FdokMCcdRXGxYK">Toner</span><span class="bar" data-page-node-id="lpncLxz7B7tX3e1EWFa4IA"><span class="good" style="width:85%" data-page-node-id="U4H1nokgZvjs4lEAaK19Pg"></span></span><span class="v" data-page-node-id="WdhKtIUuEf8Kb41hnDTzgR">85%</span></div>
-          <div class="metric" data-page-node-id="CgpszmsI8UoUUXWV68HnSC"><span class="l" data-page-node-id="tfowB0FwSLUTuQPSSUOYsu">Paper</span><span class="bar" data-page-node-id="X0tDiciI8P8OQAmdWqmqNj"><span class="good" style="width:100%" data-page-node-id="R3nTy3ih9FPYqsLn4xj6AL"></span></span><span class="v" data-page-node-id="pwlUjZW76reHVauCigmpDJ">500/500 sheets</span></div>
-          <div class="metric" data-page-node-id="GAGLHdKD9d5mKtu3TS2cWy"><span class="l" data-page-node-id="7zsX3BCcfsgAGy2Noaxnpw">Queue</span><span class="bar" data-page-node-id="JXAjA3wv1rss5EfgaJ45mN"><span class="good" style="width:15%" data-page-node-id="zh6Va1cEh7WCB2jy8dA0c8"></span></span><span class="v" data-page-node-id="5CmJq0EEma2cFjSXIEOyUC">Empty</span></div>
-          <div class="meta" data-page-node-id="rJtFpZhktdjNtIFCOYsMBs"><span data-page-node-id="SIfLeVeEVftAGool3YzHF8">Distance <b data-page-node-id="qLt9KWclFNKlHlrAFBYQzL">~380 m</b></span><span data-page-node-id="Qam75IjLCjk9cIaBNnDNpC">Wait <b data-page-node-id="CQsuevDHCyOZXLmke7p7Z2">Ready now</b></span><span data-page-node-id="aiw3pzrNC8vyw2q4Aws0VI">Zhiyuan Hall · 2F</span></div>
+        <div class="card" data-machine="Zhiyuan Hall" data-short="Zhiyuan Hall" data-desc="~380 m away · Empty" data-status=ready data-dist="380" data-cat="south" onclick="pick(this)" data-page-node-id="C04q9goqX1tEWPzYSLNVD9">
+          <div class="head" data-page-node-id="NUOL0AynsItcAibwH2Slw1"><span class="name" data-page-node-id="lo23RUYPZg9c3LBlVQhgqE">Zhiyuan Hall</span><span class="pill g" data-page-node-id="PFB0zsMwJHf6HxWN0Vy9CQ">READY</span></div>
+          <div class="metric" data-page-node-id="Xyem4RfdN6dCkSAo8WHuFq"><span class="l" data-page-node-id="wS7zv687CYc3HFuWJOSBPi">Toner</span><span class="bar" data-page-node-id="l6lrNQnWnGUWWlCe1ftjoy"><span class="good" style="width:85%" data-page-node-id="rrXTcg4EcFSuuzlSQRClKl"></span></span><span class="v" data-page-node-id="iMeZr31F7MfTb4ugneGj5o">85%</span></div>
+          <div class="metric" data-page-node-id="EJROg508ceB6QYSXWZzDmW"><span class="l" data-page-node-id="hEDVjEIFNGytSHlTTp4nYF">Paper</span><span class="bar" data-page-node-id="sG0FlARRXW4kJAEFQY5nBA"><span class="good" style="width:100%" data-page-node-id="pJDVyW5Io7mbNGpJ2iNzf9"></span></span><span class="v" data-page-node-id="ydgrBMdvHiDrlnKAJQKA9Y">500/500 sheets</span></div>
+          <div class="metric" data-page-node-id="wssA8Cpc5AHYFCC7xZnDYI"><span class="l" data-page-node-id="qcmdPUtb7rNUZ5xjp5rZRq">Queue</span><span class="bar" data-page-node-id="Z6eAZp2vf2mcykRbF2Ljqs"><span class="good" style="width:15%" data-page-node-id="JKRD3aZECH7dcB4rmfofv7"></span></span><span class="v" data-page-node-id="HiGaB3lyGSEhqNfDdl9KDU">Empty</span></div>
+          <div class="meta" data-page-node-id="o5Qp9gEikqXkHbBggnkkyC"><span data-page-node-id="4G561yM9VvEDc2i0wVldjf">Distance <b data-page-node-id="IVnyn3giFdb4Na6acjVDCM">~380 m</b></span><span data-page-node-id="NpbErGBvvRVNaxYUWzzu9j">Wait <b data-page-node-id="GRVwvzHMP5DpwIahATO4NE">Ready now</b></span><span data-page-node-id="zM8ZcNAfoyCwQwJsL2X37C">Zhiyuan Hall · 2F</span></div>
         </div>
-        <div class="card" data-machine="Admin Bldg" data-short="Admin Bldg" data-desc="~520 m away · Unavailable" data-status=down data-dist="520" data-cat="north" onclick="pick(this)" data-page-node-id="t0roUFOmIyAZZMQ5vifMDW">
-          <div class="head" data-page-node-id="qDxzy6kUvDoUrP9JeExzTC"><span class="name" data-page-node-id="SOjOAcRZEtOzm61RysP8SD">Admin Bldg</span><span class="pill r" data-page-node-id="TjGYqo7Vqcg5KMgYymAgBJ">UNAVAILABLE</span></div>
-          <div class="metric" data-page-node-id="4hSQM9ob4GyWHEA0utBrmI"><span class="l" data-page-node-id="HLFRECIbGIWnXM6biuxDW4">Toner</span><span class="bar" data-page-node-id="dCXZ8pciP28oM8m3m8YOBk"><span class="out" style="width:3%" data-page-node-id="nNj4VEfBhJQhhpeAtwvSwo"></span></span><span class="v" data-page-node-id="EaifG9ehJ3DH0jnkAL1jzi">0%</span></div>
-          <div class="metric" data-page-node-id="6yTFYhB9IFPXXUPAXuvZ1s"><span class="l" data-page-node-id="qOE3wW3xDHJkHth0exBlCc">Paper</span><span class="bar" data-page-node-id="ZBiQYotnwxDpRccCiAwEB5"><span class="out" style="width:100%" data-page-node-id="Kz1G8t9DsWAcyXEwCCffor"></span></span><span class="v" data-page-node-id="MFycLXstzTzHPEK6OZZHxa">250/500 sheets</span></div>
-          <div class="metric" data-page-node-id="Qefk0edQho9viD9N3hgwcS"><span class="l" data-page-node-id="hV80usUxrZI2WBj5lZS3D8">Queue</span><span class="bar" data-page-node-id="2sqArBfx9hDxn0sMbAieWN"><span class="out" style="width:3%" data-page-node-id="HWKMVtvWCrZ6IfI6AgRvZe"></span></span><span class="v" data-page-node-id="v0CfSOb6w059jLE1MTPQqw">Stopped</span></div>
-          <div class="meta" data-page-node-id="ZNthJLTdRVBJNyWWnEvA6v"><span data-page-node-id="5KZeQNFlRBD0I6rrXMwEDG">Distance <b data-page-node-id="41v0U7FYDHcX4wXssG3FwJ">~520 m</b></span><span data-page-node-id="XSOsaHyLIh55lXmbPvjx58">Wait <b data-page-node-id="dVVy8LQqbI6AgDo426bYe8">—</b></span><span data-page-node-id="CbFlLtNVeiAuh3IMRWVqIR">Admin Bldg · 3F</span></div>
+        <div class="card" data-machine="Admin Bldg" data-short="Admin Bldg" data-desc="~520 m away · Unavailable" data-status=down data-dist="520" data-cat="north" onclick="pick(this)" data-page-node-id="apIxXt8GGsJ6fYTdKjNJ0s">
+          <div class="head" data-page-node-id="X0me0AO2k44PB1XCoCIreJ"><span class="name" data-page-node-id="LHnaXElYMTlkyrcTKrcx39">Admin Bldg</span><span class="pill r" data-page-node-id="dcqJrfJUv8Bopj78KwkBrF">UNAVAILABLE</span></div>
+          <div class="metric" data-page-node-id="PHeaJFwQfJAdcBK0yMBhqY"><span class="l" data-page-node-id="26mcO2NFxJN8LHXgAXeK8F">Toner</span><span class="bar" data-page-node-id="IIPaZ0xwsVsvPpEhyTO7iI"><span class="out" style="width:3%" data-page-node-id="PRIsWWFa3M6g9Id7d9QHAm"></span></span><span class="v" data-page-node-id="mE2d4J6XHGcKgEJGnY7X5r">0%</span></div>
+          <div class="metric" data-page-node-id="2zxrFAqWAhfFZz9otXQ7TQ"><span class="l" data-page-node-id="jptUgj7oDBbpXpr2hkvv0X">Paper</span><span class="bar" data-page-node-id="9E3P9C54QrjuEsc4ptOsVm"><span class="out" style="width:100%" data-page-node-id="V7JmknhBATG7JyU6ujKnS1"></span></span><span class="v" data-page-node-id="2nV7q1kztBNsv6UjriBlnJ">250/500 sheets</span></div>
+          <div class="metric" data-page-node-id="tEfXYpxyZfCHWmef5TJYrV"><span class="l" data-page-node-id="NkOUCl7V4cPTZYpleizdeZ">Queue</span><span class="bar" data-page-node-id="3vJ7b8UBwB8UMCzUaOEuIz"><span class="out" style="width:3%" data-page-node-id="fcZ3pVAMrfUdTvF8e3kqyj"></span></span><span class="v" data-page-node-id="gZrAMzG6MJkE0yIPtWabPB">Stopped</span></div>
+          <div class="meta" data-page-node-id="SyhE7MHjAj7vj4nnvoGD3M"><span data-page-node-id="Lu9jokL8aB5lFQBqjUnrcx">Distance <b data-page-node-id="OB0B8IL3TBFO9qhOfVAIuD">~520 m</b></span><span data-page-node-id="ZVRkIvUCJFRB6XU8ZbShKO">Wait <b data-page-node-id="HBfFRRrcWpFzrzjER2JGjK">—</b></span><span data-page-node-id="BbcJBfl4DyoZWpb9HYiiMk">Admin Bldg · 3F</span></div>
         </div>
-        <div class="card" data-machine="Gymnasium" data-short="Gymnasium" data-desc="~600 m away · Empty" data-status=ready data-dist="600" data-cat="north" onclick="pick(this)" data-page-node-id="cFEEEuCIlTMfykgzcxKXAl">
-          <div class="head" data-page-node-id="eYwkozLt2Tqaz6mQfeHaF4"><span class="name" data-page-node-id="2fUdarK6YUepkX10TB2BuS">Gymnasium</span><span class="pill g" data-page-node-id="Jq16Mbtzy44oWD1tFFNIjP">READY</span></div>
-          <div class="metric" data-page-node-id="nxSTl0AHDU8SHxBeKfFesz"><span class="l" data-page-node-id="L75sumGsmeOOgRgWS1DvnL">Toner</span><span class="bar" data-page-node-id="cB4wH07qERwF8RESxJC49x"><span class="good" style="width:81%" data-page-node-id="cD8tcf4EOeCPEvikFBoBLi"></span></span><span class="v" data-page-node-id="MZZEZiZbQdl5Ik08MFp2Ig">81%</span></div>
-          <div class="metric" data-page-node-id="EHLWKFPI2WXdXUyHzupDwy"><span class="l" data-page-node-id="Zso9G3waT3eQZWD3SyzRIh">Paper</span><span class="bar" data-page-node-id="AVrGJfN9GqS0PbxSF9eEx3"><span class="good" style="width:90%" data-page-node-id="G9i65dPaWlLgMGrmJqKRD4"></span></span><span class="v" data-page-node-id="Wb54lpYpCwnzESbZBq0g1c">450/500 sheets</span></div>
-          <div class="metric" data-page-node-id="MAUYGGmGRfr5T3ULu0IKC8"><span class="l" data-page-node-id="FdX0KJdV5uLbEB91slgSmX">Queue</span><span class="bar" data-page-node-id="VpDsJTOqvTKA5AIxg3aYMH"><span class="good" style="width:15%" data-page-node-id="GkYb3gRx3kgd2CHXHt4g8G"></span></span><span class="v" data-page-node-id="Lo4TmC5SO1NCpFOoMTsog6">Empty</span></div>
-          <div class="meta" data-page-node-id="2NhCsR0A195GvPuavawyOs"><span data-page-node-id="b5ME9UNzp9rRV6eEDWt91A">Distance <b data-page-node-id="6s7EAGKeB3xaABEIGXntMe">~600 m</b></span><span data-page-node-id="wYU5c8APBQynCPeJKSw3C6">Wait <b data-page-node-id="IIKhx14cEDNyJKnPXJEMHh">Ready now</b></span><span data-page-node-id="TQZTqcBtDAI83pONJgm5Bw">Gymnasium · 1F</span></div>
+        <div class="card" data-machine="Gymnasium" data-short="Gymnasium" data-desc="~600 m away · Empty" data-status=ready data-dist="600" data-cat="north" onclick="pick(this)" data-page-node-id="02kqGftKw5WrOaeKCYHul0">
+          <div class="head" data-page-node-id="oefAOk9gvCAwUHg42Qi9Sd"><span class="name" data-page-node-id="Ol7u3RhKw8fHZjusU2Px7T">Gymnasium</span><span class="pill g" data-page-node-id="mzeb2aLF9e0MnJiAWelmjF">READY</span></div>
+          <div class="metric" data-page-node-id="yPEanttz2nC8Jbzhaq8I6O"><span class="l" data-page-node-id="17k2qfCf2hOhLFPGiFXdH1">Toner</span><span class="bar" data-page-node-id="8OweCDiDNjBC45XmzwDVCN"><span class="good" style="width:81%" data-page-node-id="zMQcFzlPiODMKnuCIGhzjd"></span></span><span class="v" data-page-node-id="azSLQKGEroBQNYnA4ICrcU">81%</span></div>
+          <div class="metric" data-page-node-id="SCW4QojqKbWu5PQ6CI6zm7"><span class="l" data-page-node-id="nnUBPHicqZqHtioZVHUJid">Paper</span><span class="bar" data-page-node-id="2DBpIMnfTPBtpfeP0hTvWJ"><span class="good" style="width:90%" data-page-node-id="znqAuOuyF9S1pygzwDSlXG"></span></span><span class="v" data-page-node-id="4JsxY52ieL1s1A39dEYUys">450/500 sheets</span></div>
+          <div class="metric" data-page-node-id="aCfvtzRUHwPLMDw7674XNt"><span class="l" data-page-node-id="wAyfNNda9gRoZnGBX4y2mA">Queue</span><span class="bar" data-page-node-id="IxTd6xNaqf33fVOBKtsSaw"><span class="good" style="width:15%" data-page-node-id="qRpceQVnzEps2TWoXDDbYk"></span></span><span class="v" data-page-node-id="KEpCVEzvSSeFdSxJF12oDb">Empty</span></div>
+          <div class="meta" data-page-node-id="XjQjURGD3o1ZW8FHh9af0b"><span data-page-node-id="YN4gCBFDOnzfGllimqcbl6">Distance <b data-page-node-id="FvQExM5BdEMbhCGXiSoKhh">~600 m</b></span><span data-page-node-id="R5PHrrBFaFmAoydFmS4dEY">Wait <b data-page-node-id="Lmv6NnR7vWGoNJQX8XKTKG">Ready now</b></span><span data-page-node-id="O8uuhWcmlACYYFCjFMPmVa">Gymnasium · 1F</span></div>
         </div>
-        <div class="card" data-machine="Teaching Bldg 7" data-short="Teaching Bldg 7" data-desc="~720 m away · 3 ahead" data-status=ready data-dist="720" data-cat="south" onclick="pick(this)" data-page-node-id="azanbGlYJ2UT2voBfBOFF3">
-          <div class="head" data-page-node-id="ab5oLylwipDf50pR7oC1qL"><span class="name" data-page-node-id="YPb1MNXHmcTRYdHwmDkkhh">Teaching Bldg 7</span><span class="pill g" data-page-node-id="AtmyNt5Pim7jY8ZKsmzvQN">READY</span></div>
-          <div class="metric" data-page-node-id="zteoQrYQaaVkVWy5AYEqJU"><span class="l" data-page-node-id="50b7OforIQ3SrQJmb3sDmX">Toner</span><span class="bar" data-page-node-id="AGK1yXyOvwLqciUMygDxay"><span class="good" style="width:74%" data-page-node-id="rSp4wC8ucBZlNrJtQIBW47"></span></span><span class="v" data-page-node-id="NOXRGMfK9RmDRyB5y0lhCx">74%</span></div>
-          <div class="metric" data-page-node-id="gzkLhZ70uzwuE10qEQuCWG"><span class="l" data-page-node-id="MzCHoqYG8wQ2sD9dk0NaHt">Paper</span><span class="bar" data-page-node-id="7xT74bap9ulipx19ZH8xnq"><span class="good" style="width:72%" data-page-node-id="ijiO0Sd13QYMItPLmFW4Aq"></span></span><span class="v" data-page-node-id="IYBbFo66CGzbFBM8UZkVK2">360/500 sheets</span></div>
-          <div class="metric" data-page-node-id="4TOBCta9felDxmcmYN7JFe"><span class="l" data-page-node-id="N0HYCIGBY0iGggwphlwhI1">Queue</span><span class="bar" data-page-node-id="B9fltdoIjGp9GeszJHtDmj"><span class="good" style="width:45%" data-page-node-id="seIZjUICzQtsEMuMuPaq4n"></span></span><span class="v" data-page-node-id="fWXX1F9WRdgRHAzildWZ01">3 ahead</span></div>
-          <div class="meta" data-page-node-id="OOmHvB6aa2JV0MZ78dkvyJ"><span data-page-node-id="A2m3A3m9kSEExkU8PAf0Kp">Distance <b data-page-node-id="ppURt0ASDtXnSmmCs9p6cL">~720 m</b></span><span data-page-node-id="c0cCVK3qXU5qTNB0hKXmjK">Wait <b data-page-node-id="HiHrSN4qPGcaSivp3l0vEh">~3 min</b></span><span data-page-node-id="VV55IzIavNONF2KPi7HGcX">Teaching Bldg 7 · 1F</span></div>
+        <div class="card" data-machine="Teaching Bldg 7" data-short="Teaching Bldg 7" data-desc="~720 m away · 3 ahead" data-status=ready data-dist="720" data-cat="south" onclick="pick(this)" data-page-node-id="Y8ToDEOfEDRQhX2YlEWWo3">
+          <div class="head" data-page-node-id="hHwlSIrmtF8YHV9EbQLJUr"><span class="name" data-page-node-id="JXPKbYtGRkCVolfnkrImaG">Teaching Bldg 7</span><span class="pill g" data-page-node-id="X5q7u1RJqdR1cooCrzVt0l">READY</span></div>
+          <div class="metric" data-page-node-id="0mr02eEaywkiCtFtrUJiRA"><span class="l" data-page-node-id="uoHhP57VDoATx3axaVs5JD">Toner</span><span class="bar" data-page-node-id="8LHP0t1VxxUCM8U1iyU8xG"><span class="good" style="width:74%" data-page-node-id="W1o9CCO2hiU1ugIxsiElTK"></span></span><span class="v" data-page-node-id="Do88OksMrBUs4VLJh0pE7p">74%</span></div>
+          <div class="metric" data-page-node-id="lbaKyUfRA3z8VH2QeefhVa"><span class="l" data-page-node-id="60bzc2hlOcWyHIQu4TvDEL">Paper</span><span class="bar" data-page-node-id="HqvY5ARCdOIQDBF5SSD0El"><span class="good" style="width:72%" data-page-node-id="FUlClpyH3yDAaCt4GclMCB"></span></span><span class="v" data-page-node-id="4j64Om3I16TDKeEzg9kcsU">360/500 sheets</span></div>
+          <div class="metric" data-page-node-id="6kVKul6S5x5yn89rWCvdCX"><span class="l" data-page-node-id="SslD5Re2WBOs9KkRhEPBKq">Queue</span><span class="bar" data-page-node-id="JXAQT5pQaZZASb6FgE8dXh"><span class="good" style="width:45%" data-page-node-id="i2GGuDZ5UPBbPYsC9rCAsS"></span></span><span class="v" data-page-node-id="ziCqB5nfAC53M2sWjOXedm">3 ahead</span></div>
+          <div class="meta" data-page-node-id="ZkkrALa41bz8plKliGVmaZ"><span data-page-node-id="eC6MMYrMf0EyEHODuZKOEu">Distance <b data-page-node-id="YXOVsOcKt0Nak71KnW2HPW">~720 m</b></span><span data-page-node-id="J4mXJWoaqVv5SkBkHssAdU">Wait <b data-page-node-id="skDl0CIAFMzHbci1aHcFGn">~3 min</b></span><span data-page-node-id="CxYejEwC2Km3GHhDqnqYMr">Teaching Bldg 7 · 1F</span></div>
         </div>
       </div>
     </section>
 
     <!-- Confirm -->
-    <section class="pg" id="pg-confirm" data-page-node-id="cyn0K7ZtHzQdHh1v9lmnJA">
-      <div class="content" data-page-node-id="lkvlHOaA6eY2HYavSQSwE3">
-        <h2 data-page-node-id="M0m4DYhAFwypC9OJ0HuXtd">Confirm Print</h2>
-        <p class="sub" data-page-node-id="NG1FULKNNjXG2vggLKNIXu">assignment.pdf · 6 pages · B&amp;W</p>
-        <div id="confirmBroken" data-page-node-id="EyY3tjouNz7k8K2G0JIFLs">
-        <div class="alert" data-page-node-id="eIVxZjzTwyycHNE6hfjNXr">
-          <b data-page-node-id="Gc6CWZZv2S9P5yIMRFN27g"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" data-page-node-id="nVCV97ycOcvUMO30Qj3P0W"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5" data-page-node-id="gFV7co0nQPFCZUHCw4tAip"/><path d="M8 4.5v4.2M8 11.2v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" data-page-node-id="tkKlf2DtMDxsgarFBhgyWE"/></svg><span id="curDevice" data-page-node-id="ipIfSfX081SUWMEoYMJ0Wh">Science Bldg 1</span> <span id="curStateText" data-page-node-id="bF9hKRfTqzH6FZ3rSyAJ4a">cannot print</span></b>
-          <p id="curDetail" data-page-node-id="xvRHFSfqPFeD1irmouAD06">PRN-N-01 · out of toner, paper jam, stalled print queue. The machine has been blocked to avoid a failed job and duplicate charges.</p>
-          <button class="btn report" onclick="openModal('report')" data-page-node-id="YWP0zDtpsu6ox6GDYdpG15">Report this machine</button>
+    <section class="pg" id="pg-confirm" data-page-node-id="Rj6pRtoOvG3uQgkTxS74DC">
+      <div class="content" data-page-node-id="N8pIt0spDqGfSA4iipZtLc">
+        <h2 data-page-node-id="of4SsUnNdPgVnMSCAwViHJ">Confirm Print</h2>
+        <p class="sub" data-page-node-id="Utuql05aaEq35LceErANgT">assignment.pdf · 6 pages · B&amp;W</p>
+        <div id="confirmBroken" data-page-node-id="GG3sNv1AnvAvLBk7qpFwHG">
+        <div class="alert" data-page-node-id="YAvFLVHomKKK2c53EuJpC3">
+          <b data-page-node-id="erLXECO3V49TUhvUFwntk7"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" data-page-node-id="LZIifhHt8X791lKpZYXOZr"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5" data-page-node-id="3mNqcwDQXsUb1pSbtL5I0h"/><path d="M8 4.5v4.2M8 11.2v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" data-page-node-id="qTY8Q1BR8O8VEDfaHDMKCU"/></svg><span id="curDevice" data-page-node-id="UaWxNZqJKrkjuEr5rspqAx">Science Bldg 1</span> <span id="curStateText" data-page-node-id="N89GwQoxhTba7VoPUvV6Tm">cannot print</span></b>
+          <p id="curDetail" data-page-node-id="Ni61w7cORdrbr6RPe3iG8C">PRN-N-01 · out of toner, paper jam, stalled print queue. The machine has been blocked to avoid a failed job and duplicate charges.</p>
+          <button class="btn report" onclick="openModal('report')" data-page-node-id="mKBWPVEAk8MRxkghV7itzh">Report this machine</button>
         </div>
-        <div class="nearby" data-page-node-id="ngyOGmA907ao65FQV61OCI">
-          <div class="lbl" data-page-node-id="yA3WwkE9iD8ZjLFhe75vyB">Nearby ready printers</div>
-          <div class="near-list" id="nearList" data-page-node-id="yrdZ5m5fwLQscOPyzDpY9k"></div>
+        <div class="nearby" data-page-node-id="GMOCsKvkasR1uVjMeyrxjj">
+          <div class="lbl" data-page-node-id="wpCflx2qVFDuwpuycST1T8">Nearby ready printers</div>
+          <div class="near-list" id="nearList" data-page-node-id="admTXSea6HDgvGw0vlixSv"></div>
         </div>
         </div>
-        <div id="confirmReady" style="display:none" data-page-node-id="UdkwuDUDYN2tqXXgDwN8uf">
-          <div class="ready-card" data-page-node-id="XRdacf1GVxADpihryUy6pw">
-            <div class="ready-head" data-page-node-id="DxRmt0Xt5pOAnQ1jkglthe"><span class="dot" data-page-node-id="MjAH6ZUqDVCaCZLlKIB4J3"></span><b id="readyName" data-page-node-id="kyd44im9rI4tnsTBK5XYxU">Library · #01</b><span class="pill g" data-page-node-id="TSA12A0W3RKsePbJTEkXa2">READY</span></div>
-            <p data-page-node-id="e3x26pvVRXjE8Hbkz5DsYK">Everything looks good · toner full · paper loaded · no queue. Ready to print now.</p>
-            <button class="btn pri" onclick="startPrint()" data-page-node-id="a7gqzSddECYO71CMezMiAf">Upload file &amp; print →</button>
+        <div id="confirmReady" style="display:none" data-page-node-id="AeinpLfWYXK73hmO86VBwS">
+          <div class="ready-card" data-page-node-id="qqs12DVVjmHGbM8iDj2pPO">
+            <div class="ready-head" data-page-node-id="gTDZYvNDVWEzQBQKg4fFJu"><span class="dot" data-page-node-id="jmGU3skLMCatksVvAWPB6J"></span><b id="readyName" data-page-node-id="fTBosAB6KF4FFfsPUAMA7i">Library 01</b><span class="pill g" data-page-node-id="7b6utDZ4HF2GK3JLgq3b2y">READY</span></div>
+            <div class="verify-list" data-page-node-id="ZyL0ZZSNQTBhX8r63sCVB5">
+              <div class="verify-item" data-page-node-id="TAgM2EydglwiIVpqnzfIqt"><span class="vk" data-page-node-id="XFLQBmauLoxzcXb3vP2SU3">Toner</span><span class="vv" data-page-node-id="lBYwrMuefJq2NRWYmMLrx5">Full · ready to print</span></div>
+              <div class="verify-item" data-page-node-id="vKWqgumuoRwYcGjEYtzEFW"><span class="vk" data-page-node-id="QJKjg0lVdxfczCnHuRLOGb">Paper</span><span class="vv" data-page-node-id="BoxyhYXXedk1ga0M2rPdAt">Loaded</span></div>
+              <div class="verify-item" data-page-node-id="hN4BZyq2YHyrCxECieMXT2"><span class="vk" data-page-node-id="8YcxrYucte4b13hiU0ElQf">Print queue</span><span class="vv" data-page-node-id="Y77xLbJXGQDswL7BFG03yr">Empty · no waiting</span></div>
+            </div>
+            <div class="retained" data-page-node-id="ZEFA6rDQlyiRpYvopGi51G">File &amp; settings retained · 6 pages · B&amp;W</div>
+            <button class="btn pri" onclick="startPrint()" data-page-node-id="If4pOkCFsZHcARxTA2Pmuk">Print now →</button>
+            <button class="btn soft" onclick="toast('Opening file picker')" data-page-node-id="BIK0X8ifTCgpDG40FVYtG7">Re-upload file →</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Job -->
-    <section class="pg" id="pg-job" data-page-node-id="VX8e7EThjPU5f9odAwgCy5">
-      <div class="content" data-page-node-id="a0czZbOjQ9lcoc2awpUjWd">
-        <h2 data-page-node-id="fbfOkDfhyWU1YKR4P9SiGO">Your Job</h2>
-        <p class="sub" id="jobSub" data-page-node-id="1iGozyfknt4OWAL3yCRorI">assignment.pdf · Science Bldg 1</p>
-        <div class="jobnote" id="jobNote" data-page-node-id="z3mnKnevqGcezAyQaK0MZ4">Ready printer confirmed · queue position 1</div>
-        <div class="step done" data-page-node-id="PxEA4uVCE3Ob1KGFjMOWun"><div class="num" data-page-node-id="oTK4Rpk3zWBLucKsXtrg3t">1</div><div data-page-node-id="RUQ0DdsE4i1gtRtzaeHoCu"><div class="st" data-page-node-id="s5OFgQDv9M7M6tLPHshmD9">Accepted</div><div class="sd" data-page-node-id="3ECdFv7bSFRaTDdgpXiCkT">Job received and queued</div></div></div>
-        <div class="step done active" data-page-node-id="wCZWnycvhqT6yeu0O5cJrz"><div class="num" data-page-node-id="PyXfwnOuMhQT0XszgkqBtn">2</div><div data-page-node-id="VysFl0PwXp8gpDNjolzv7P"><div class="st" data-page-node-id="QG7Q5u0iCZjgw4OsnBahbB">Printing</div><div class="sd" id="printPage" data-page-node-id="LPbllbCKVzH686cT3qJInu">Page 4 of 6</div></div></div>
-        <div class="step pending" data-page-node-id="kg7m2dVJRjI5CDs6YpMKdk"><div class="num" data-page-node-id="m9vcf3rGSgEY6yLhc1my7z">3</div><div data-page-node-id="w1zh3LFHaWETejVC17e7qH"><div class="st" data-page-node-id="5dxqES23YRsV58LusFnZVk">Ready to collect</div><div class="sd" data-page-node-id="FHVyb6ScAVLG2v0bakIsJj">You will be notified</div></div></div>
-        <div class="prog" data-page-node-id="nIFP8ta94aFsvlZSYVY9KJ">
-          <div class="prow" data-page-node-id="iT8EAsxz1fJkXWsdXLFlDa"><span data-page-node-id="KIUAtXvRga1Z1vHhYE5Sur">Estimated wait</span><span id="waitText" data-page-node-id="iClNMUUVrbh08yznB0SeMH">~1 min</span></div>
-          <div class="track" data-page-node-id="qLeOqzUFxELCFBfVc8vHLK"><span id="progressFill" data-page-node-id="zATMFmHaLm8X0QVxcq3cez"></span></div>
-          <div class="under" data-page-node-id="0L7diytAgtf5HEwDQ3Ua2D"><button class="link" onclick="openModal('cancel')" data-page-node-id="Q78jYqAt7BwNX7FmOeztKO">Cancel job / refund</button></div>
-          <div class="cancel-note" id="cancelNote" data-page-node-id="XQDt0qPJ4Q9XtiHDDVAiYv">Job cancelled · refund initiated to your original payment method.</div>
+    <section class="pg" id="pg-job" data-page-node-id="SJhHwNtUvHWma2F3QlWG2C">
+      <div class="content" data-page-node-id="GMecFeAhQdEgqSEpt4jVQf">
+        <h2 data-page-node-id="EPNYMcj8gJxwsACgaNK6H6">Your Job</h2>
+        <p class="sub" id="jobSub" data-page-node-id="RIXme4X9otpgb1cH49xX5N">assignment.pdf · Science Bldg 1</p>
+        <div class="jobnote" id="jobNote" data-page-node-id="jAJkm7vvSpSz5zUxki2dsc">Ready printer confirmed · queue position 1</div>
+        <div class="step done" data-page-node-id="a8NAznyLgwz27DcRCE1Td5"><div class="num" data-page-node-id="nU2nOiEggSHHBfgg4g5kQi">1</div><div data-page-node-id="HYdWLURialyA2UVEB1tAuF"><div class="st" data-page-node-id="RJqZY7Ea5HqWUGLplGlMBu">Accepted</div><div class="sd" data-page-node-id="z2IzDQcjqt6tXVuH0KUvm2">Job received and queued</div></div></div>
+        <div class="step done active" data-page-node-id="pEfyEtiHF0DHk1xU0EqThS"><div class="num" data-page-node-id="rtThs1eab9TSUyaB5LKqKZ">2</div><div data-page-node-id="iqsq017J9Vhzf9daM74qpJ"><div class="st" data-page-node-id="Fcmp7SWPC4fv4JwM1fsOHG">Printing</div><div class="sd" id="printPage" data-page-node-id="BUifBP2BpKEYU5xFoQ6NHx">Page 4 of 6</div></div></div>
+        <div class="step pending" data-page-node-id="hYJA7jdEjEO3mDogkGhYsJ"><div class="num" data-page-node-id="11jX1BX0URW4Lni3YliAxk">3</div><div data-page-node-id="ECiC26fqL9ZFaFndbuqGwj"><div class="st" data-page-node-id="X4qNVD3cQC4pJHpe09gr5a">Ready to collect</div><div class="sd" data-page-node-id="Bksq11v2MT5Vl5BbBsVFPj">You will be notified</div></div></div>
+        <div class="prog" data-page-node-id="Z1RPrExUb1YvYvEgOjDBIm">
+          <div class="prow" data-page-node-id="CruPeZ0gZOYW7ybwUrNofq"><span data-page-node-id="JjqnGJin8Ad5GPrpKqdvNl">Estimated wait</span><span id="waitText" data-page-node-id="nulFukKK7JGRQ6L75RXNhW">~1 min</span></div>
+          <div class="track" data-page-node-id="n4HGx5TvPwiE6ElaL9eBtS"><span id="progressFill" data-page-node-id="lZBYZPY40M0jSUKv8TWS9A"></span></div>
+          <div class="under" data-page-node-id="MRhJ4HYsDklCiDQYS8rIR0"><button class="link" onclick="openModal('cancel')" data-page-node-id="PrmanibjH2eZ7Ee0CSmoYQ">Cancel job / refund</button></div>
+          <div class="cancel-note" id="cancelNote" data-page-node-id="xGkb62hljqWHNDh60ycSmT">Job cancelled · refund initiated to your original payment method.</div>
         </div>
       </div>
     </section>
 
     <!-- Repair ticket -->
-    <section class="pg" id="pg-ticket" data-page-node-id="xu05BB5VsFfZZB0me3U3Zf">
-      <div class="content" data-page-node-id="HJQIroFwRu9zI1p0faDgXf">
-        <h2 data-page-node-id="y6nK7gfQd4IAGdEQ4ZTOOP">Repair Ticket</h2>
-        <p class="sub" id="ticketSub" data-page-node-id="jwEJ6o7SBqb25M8bNhl5Cj">Ticket #RP-2048 · Science Bldg 1</p>
-        <div class="ticket-card" data-page-node-id="DoJEvaOkZ38GyVddt15ILL">
-          <div class="ticket-head" data-page-node-id="yyBBK0QBaD1ZI93KrQC4Vx"><span class="pill a" id="ticketBadge" data-page-node-id="2tAXECHBs9vwhrxynOBsoD">In progress</span><b id="ticketTitle" data-page-node-id="AUYtOTBNjFEspskPx0XE9W">Out of toner, paper jam, stalled queue</b></div>
-          <div class="step done" data-page-node-id="LrEIpoPOpim85i8uH2h9Ej"><div class="num" data-page-node-id="rlDcEFkzSCwDfPxEcHd0CO">1</div><div data-page-node-id="a1SkyUIlR8dYfJ4rb2KZ5R"><div class="st" data-page-node-id="zDMydRt22KW34OWrHbxRf2">Accepted</div><div class="sd" data-page-node-id="WHkzpeMaWaOqsmc2UGKUMI">Report recorded and ticket created</div></div></div>
-          <div class="step done" data-page-node-id="DFyDsE3zaO96ruqS9hCnfv"><div class="num" data-page-node-id="Bzg6lLzBeYwUclAz014mSq">2</div><div data-page-node-id="FEGBRJGhbE7tuIKCDwo9gg"><div class="st" data-page-node-id="Qb7b9jA3woun0WU09BznuU">Dispatched</div><div class="sd" data-page-node-id="vmb4refvV7BuHb9SJGQcNg">A technician accepted the job and is on the way</div></div></div>
-          <div class="step active" id="tk3" data-page-node-id="1JSeE8GQgZGB3GEVknCjhl"><div class="num" data-page-node-id="Vkb7IkKd6vCUYEX2wP4pBk">3</div><div data-page-node-id="JUMLzSwYEYFTWB6aczvBkB"><div class="st" data-page-node-id="BfZLmjNb4RYy3CTwuE2W35">Resolved</div><div class="sd" id="tk3d" data-page-node-id="HhLqA3RkBvAA0S77XFD70z">Expected to finish within 15 min</div></div></div>
+    <section class="pg" id="pg-ticket" data-page-node-id="TdNLjiIUBSvUK1mjGFTCXB">
+      <div class="content" data-page-node-id="vmvKUN8lr6QaSpzgGFUkZ0">
+        <h2 data-page-node-id="1HiwDInWZjvad9nbDR0QNG">Repair Ticket</h2>
+        <p class="sub" id="ticketSub" data-page-node-id="ZjUHmoYov2ANSZHNGZrv6o">Ticket #RP-2048 · Science Bldg 1</p>
+        <div class="ticket-card" data-page-node-id="TDb2lWzk3VDA3CtFd1DYlI">
+          <div class="ticket-head" data-page-node-id="sjZKC6Liy7mREoYobHwSqB"><span class="pill a" id="ticketBadge" data-page-node-id="xpqBjZkcfSjjxPEqq3wmR3">In progress</span><b id="ticketTitle" data-page-node-id="ZxtVE8SUEP4BfqPlGlEVkB">Out of toner, paper jam, queue stalled</b></div>
+          <div class="step done" data-page-node-id="n2vz0QKgxXpmsCgeA4DJRL"><div class="num" data-page-node-id="Z1tD56994duhFYUxAIkmGU">1</div><div data-page-node-id="SiOQRXiCjNdEmFdHKI82es"><div class="st" data-page-node-id="Nb7XxUX1m17UMf6m5AAddY">Accepted</div><div class="sd" data-page-node-id="0bkAuYPiRyEA0PrmK8g8Ag">Report recorded and ticket created</div></div></div>
+          <div class="step done" data-page-node-id="6h8Rgm3FdtyXLMgBxi6XTe"><div class="num" data-page-node-id="DKIhdf6HXBjWXsa6yQC7QS">2</div><div data-page-node-id="1QMdtDQSr4D0qiYfMV7288"><div class="st" data-page-node-id="CWShZOdnP91H359LT2lVBC">Dispatched</div><div class="sd" data-page-node-id="09ZoA0J03Zn245mrLm5GeQ">A technician accepted the job and is on the way</div></div></div>
+          <div class="step active" id="tk3" data-page-node-id="xzJhaeLLxyqrVc60eCyNzq"><div class="num" data-page-node-id="dlcg4a6LRDHTA7vGkf4dBP">3</div><div data-page-node-id="ngtEY9mSDjPCC62mnqCO0u"><div class="st" data-page-node-id="ntmalLwnyfssTO2OE2AsSc">In progress</div><div class="sd" id="tk3d" data-page-node-id="TEdGPdhttEeat7tIIRnkMN">Expected to finish within 15 min</div></div></div>
         </div>
-        <div class="ticket-note" data-page-node-id="hdHzuKmroESBu0sZni8WJO">Once repaired, the machine returns to service and its status updates in the device list.</div>
+        <div class="ticket-note" data-page-node-id="ZaoIUuoRrm59vDJDJ5DVyB">Once repaired, the machine returns to service and its status updates in the device list.</div>
       </div>
     </section>
 
   </div>
 
-  <div class="dock hide" id="dock" data-page-node-id="pzSBqHD6RzP9WQo2L008F2">
-    <button class="btn pri" id="dockBtn" onclick="dockAction()" data-page-node-id="IotFQ5c4d5G4HwLpG0peH0">Print a document &rarr;</button>
+  <div class="dock hide" id="dock" data-page-node-id="4diJiARUCbD7PI5YFuEDOM">
+    <button class="btn pri" id="dockBtn" onclick="dockAction()" data-page-node-id="TexOjieaUXwEO5JCfDJk1p">Print a document &rarr;</button>
   </div>
 
-  <nav class="tabbar hide" id="tabbar" data-page-node-id="chCsGnHFEK7Xsf8oQI4sGA">
-    <button class="tab on" data-to="printers" onclick="go('printers')" data-page-node-id="6mvOFENGslMGCiOJHqLLmm"><svg viewBox="0 0 24 24" data-page-node-id="Gh2Q5JZUMZqZ0vklOL1HKj"><path d="M4 7h16v10H4zM8 17v3h8v-3M8 11h8" data-page-node-id="tEmvDLvkMclws6jSMBFQW9"/></svg>Devices</button>
-    <button class="tab" data-to="confirm" onclick="go('confirm')" data-page-node-id="bRIYqoCIXZ5Lxt1FsRp7XZ"><svg viewBox="0 0 24 24" data-page-node-id="vDwqae2PeUKel1xA9YApad"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 13h7M9 17h5" data-page-node-id="O2FABTBQSt0EGvOmDrNNbi"/></svg>Print</button>
-    <button class="tab" data-to="job" onclick="go('job')" data-page-node-id="NS7FR0IAI7Bx7kZZvMKoNp"><svg viewBox="0 0 24 24" data-page-node-id="rZExkc3mg9b3wbMm68hNAt"><circle cx="12" cy="12" r="9" data-page-node-id="PDuYOofZOl2Wsqmc9ql2lb"/><path d="M12 7v5l3 2" data-page-node-id="yOt5THZ3EA9FMWLYqOx4tM"/></svg>Job</button>
+  <nav class="tabbar hide" id="tabbar" data-page-node-id="WEbEjit7XAp3ZKFHUYZWuP">
+    <button class="tab on" data-to="printers" onclick="go('printers')" data-page-node-id="cBTKFatq0kQKHmsCEjrwMh"><svg viewBox="0 0 24 24" data-page-node-id="eP4mTb9Ehm20VRD76C7GA5"><path d="M4 7h16v10H4zM8 17v3h8v-3M8 11h8" data-page-node-id="jR6YZbf8Vc3EtAocp0MDTh"/></svg>Devices</button>
+    <button class="tab" data-to="confirm" onclick="go('confirm')" data-page-node-id="htWs4FAvWE8Qz46yQzwZkA"><svg viewBox="0 0 24 24" data-page-node-id="hY6H88PMnuPIIF2WOFhv9P"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 13h7M9 17h5" data-page-node-id="CI9gQvU31QyAmgBCHk6eLv"/></svg>Print</button>
+    <button class="tab" data-to="job" onclick="go('job')" data-page-node-id="AAxhTQSdQkYUXNo9JHKVeC"><svg viewBox="0 0 24 24" data-page-node-id="KaMQyBhusuOem3oFKCiUPC"><circle cx="12" cy="12" r="9" data-page-node-id="8bmJRiDlMry6gDkpHUh83w"/><path d="M12 7v5l3 2" data-page-node-id="kPHcUKmKqnddewgRYa9Q8C"/></svg>Job</button>
       </nav>
 
-  <div class="toast" id="toast" data-page-node-id="fueu0hn06q9cDuEGpBvY4U"></div>
-  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()" data-page-node-id="GtcSfUIRW5Cd6pQ71CIHG3"><div class="dlg" id="dlg" data-page-node-id="W54Nl3v35B51zvb3qnKNKu"></div></div>
+  <div class="toast" id="toast" data-page-node-id="bClr6Oyd7HlDop8MvMMfwB"></div>
+  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()" data-page-node-id="lm1dqQITWeyTvzFqbQqhWF"><div class="dlg" id="dlg" data-page-node-id="4ZofckUp6s80aHqOFxYsqC"></div></div>
 </div>
 
 <script>
   var timer;
   var jobTimer=null, jobProgress=0, jobState='none', ticketTimer;
   function toast(msg){
-    var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+    var t=document.getElementById('toast'); t.textContent=msg;
+    t.classList.add('show');
     clearTimeout(timer); timer=setTimeout(function(){t.classList.remove('show');},3000);
   }
   var topCfg={
@@ -580,7 +604,8 @@
   }
   var dockCfg={
     printers:{label:'Print a document &rarr;', act:function(){go('confirm');}},
-    job:{label:'Print another &rarr;', act:function(){reprint();}}
+    job:{label:'Print a document &rarr;', act:function(){go('confirm');}},
+    ticket:{label:'Print nearby &rarr;', act:function(){switchJob();}}
   };
   function dockAction(){var c=dockCfg[currentPage]; if(c) c.act();}
   var currentPage='cover';
@@ -677,6 +702,29 @@
     }
     staggerSteps('#pg-job');
     if(jobState==='printing') s3.classList.add('waiting');
+    updateJobDock();
+  }
+  function updateJobDock(){
+    // Keep the Job tab subtitle and bottom action consistent with the real job state
+    var sub=document.getElementById('jobSub');
+    var dock=document.getElementById('dock');
+    var btn=document.getElementById('dockBtn');
+    if(jobState==='none'){
+      sub.textContent='No file submitted yet';
+      dockCfg.job={label:'Print a document &rarr;', act:function(){go('confirm');}};
+    }else if(jobState==='rejected'){
+      sub.textContent='Job not accepted · machine issue';
+      dockCfg.job={label:'Switch to a ready printer &rarr;', act:function(){switchJob();}};
+    }else if(jobState==='printing'){
+      // keep "assignment.pdf · <machine>" set by beginJob; no competing bottom action
+      dockCfg.job=null;
+    }else if(jobState==='ready'){
+      dockCfg.job={label:'Print another &rarr;', act:function(){reprint();}};
+    }else if(jobState==='cancelled'){
+      dockCfg.job={label:'Print a document &rarr;', act:function(){go('confirm');}};
+    }
+    dock.classList.toggle('hide', !dockCfg.job);
+    if(dockCfg.job) btn.innerHTML=dockCfg.job.label;
   }
   function renderConfirm(){
     var cur=selectedDevice||document.querySelector('#pg-printers .card');
@@ -781,7 +829,7 @@
     if(!d) return;
     selectedDevice=d;
     go('confirm');
-    toast('Switched to '+d.dataset.short+'\nPlease confirm to print');
+    toast('Switched to '+d.dataset.machine+'\nPlease confirm to print');
   }
   function beginJob(d, note, msg){
     activeDevice=d; selectedDevice=d; jobState='printing';
@@ -811,7 +859,7 @@
       if(jobProgress>=100){
         stopJobTimer(); jobState='ready'; renderJob();
         // badge fade/pop on the "Ready to collect" step + completion toast slides in
-        var s3=document.querySelector('#pg-job .step:nth-child(3) .num');
+        var s3=document.querySelectorAll('#pg-job .step')[2].querySelector('.num');
         if(s3){ s3.style.animation='none'; void s3.offsetWidth; s3.style.animation='popIn .4s cubic-bezier(.22,.61,.36,1)'; }
         toast('Printing complete\nPlease pick up your document');
       }
@@ -826,7 +874,7 @@
   function startPrint(){
     var d=selectedDevice||document.querySelector('#pg-printers .card');
     if(!d) return;
-    beginJob(d, d.dataset.machine+' · ready printer confirmed', 'Sent to '+d.dataset.short+'\nYour job is printing');
+    beginJob(d, d.dataset.machine+' · ready printer confirmed', 'Sent to '+d.dataset.machine+'\nYour job is printing');
   }
   function openModal(type){
     var html='';
@@ -866,10 +914,12 @@
     if(!anyChecked){ toast('Please select at least one issue'); return; }
     var dev=selectedDevice||document.querySelector('#pg-printers .card');
     document.getElementById('ticketSub').textContent='Ticket #RP-2048 · '+(dev?dev.dataset.machine:'—');
-    document.getElementById('ticketTitle').textContent=labels.join(', ');
+    var title=labels.join(', ');
+    document.getElementById('ticketTitle').textContent=title.charAt(0).toUpperCase()+title.slice(1).toLowerCase();
     var b=document.getElementById('ticketBadge'), t3=document.getElementById('tk3');
     b.textContent='In progress'; b.className='pill a';
     t3.className='step active';
+    t3.querySelector('.st').textContent='In progress';
     document.getElementById('tk3d').textContent='Expected to finish within 15 min';
     staggerSteps('#pg-ticket'); t3.classList.add('waiting');
     closeModal(); go('ticket'); toast('Report submitted\nTicket created');
@@ -877,6 +927,7 @@
     ticketTimer=setTimeout(function(){
       b.textContent='Resolved'; b.className='pill g';
       t3.className='step done';
+      t3.querySelector('.st').textContent='Resolved';
       document.getElementById('tk3d').textContent='Machine repaired · ticket closed';
       // pop animation for the amber→green badge transition
       b.classList.add('pop');
