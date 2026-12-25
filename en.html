@@ -597,6 +597,9 @@
 
   var selectedDevice=null;
   var activeDevice=null;
+  function brokenDevice(){
+    return document.querySelector('#pg-printers .card[data-broken="1"]');
+  }
   function nearestReady(exclude){
     var cards=Array.prototype.slice.call(document.querySelectorAll('#pg-printers .card'));
     cards.sort(function(a,b){return (parseFloat(a.dataset.dist)||9999)-(parseFloat(b.dataset.dist)||9999);});
@@ -864,7 +867,7 @@
   function openModal(type){
     var html='';
     if(type==='report'){
-      var dev=selectedDevice||document.querySelector('#pg-printers .card');
+      var dev=brokenDevice()||selectedDevice||document.querySelector('#pg-printers .card');
       var low=dev && dev.dataset.status==='low';
       var tonerLabel=low?'Low toner':'Out of toner';
       var c1='checked', c2=low?'':'checked', c3=low?'':'checked';
@@ -897,7 +900,7 @@
     var all=document.querySelectorAll('.dlg input[name=issue]'), anyChecked=false, labels=[];
     for(var i=0;i<all.length;i++){ if(all[i].checked){ anyChecked=true; labels.push(all[i].parentNode.textContent.trim()); } }
     if(!anyChecked){ toast('Please select at least one issue'); return; }
-    var dev=selectedDevice||document.querySelector('#pg-printers .card');
+    var dev=brokenDevice()||selectedDevice||document.querySelector('#pg-printers .card');
     document.getElementById('ticketSub').textContent='Ticket #RP-2048 · '+(dev?dev.dataset.machine:'—');
     var title=labels.join(', ');
     document.getElementById('ticketTitle').textContent=title.charAt(0).toUpperCase()+title.slice(1).toLowerCase();
